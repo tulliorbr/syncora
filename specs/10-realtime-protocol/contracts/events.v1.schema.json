@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncora.dev/schemas/events.v1.schema.json",
+  "title": "Syncora EventEnvelope v1",
+  "type": "object",
+  "required": ["eventId", "type", "version", "projectId", "seq", "occurredAt", "actor", "resource", "payload"],
+  "additionalProperties": false,
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "type": {
+      "enum": [
+        "ProjectUpdated", "ProjectArchived", "ProjectRestored",
+        "BoardCreated", "BoardRenamed", "BoardArchived", "BoardRestored",
+        "ColumnCreated", "ColumnUpdated", "ColumnReordered", "ColumnArchived", "ColumnRestored", "ColumnTasksRebalanced",
+        "TaskCreated", "TaskUpdated", "TaskMoved", "TaskAssigneesChanged", "TaskLabelsChanged", "TaskArchived", "TaskRestored",
+        "LabelCreated", "LabelUpdated", "LabelArchived",
+        "CommentAdded", "CommentEdited", "CommentDeleted",
+        "MemberJoinedProject", "MemberLeftProject", "MemberRoleChanged"
+      ]
+    },
+    "version": { "const": 1 },
+    "projectId": { "type": "string", "format": "uuid" },
+    "seq": { "type": "integer", "minimum": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "actor": {
+      "type": "object",
+      "required": ["userId", "displayName"],
+      "additionalProperties": false,
+      "properties": {
+        "userId": { "type": ["string", "null"], "format": "uuid" },
+        "displayName": { "type": "string" }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "required": ["type", "id", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["Project", "Board", "Column", "Task", "Label", "Comment", "Member"] },
+        "id": { "type": "string", "format": "uuid" },
+        "version": { "type": ["integer", "null"] }
+      }
+    },
+    "commandId": { "type": ["string", "null"] },
+    "correlationId": { "type": ["string", "null"] },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    { "if": { "properties": { "type": { "pattern": "^Task(Created|Updated|Moved|AssigneesChanged|LabelsChanged|Archived|Restored)$" } } },
+      "then": { "properties": { "payload": { "required": ["task"], "properties": { "task": { "$ref": "#/$defs/task" } } } } } },
+    { "if": { "properties": { "type": { "pattern": "^Column(Created|Updated|Reordered|Archived|Restored)$" } } },
+      "then": { "properties": { "payload": { "required": ["column"] } } } },
+    { "if": { "properties": { "type": { "pattern": "^Board" } } },
+      "then": { "properties": { "payload": { "required": ["board"] } } } },
+    { "if": { "properties": { "type": { "pattern": "^Comment" } } },
+      "then": { "properties": { "payload": { "required": ["comment", "taskId", "commentCount"] } } } },
+    { "if": { "properties": { "type": { "pattern": "^Label" } } },
+      "then": { "properties": { "payload": { "required": ["label"] } } } },
+    { "if": { "properties": { "type": { "enum": ["MemberJoinedProject", "MemberRoleChanged"] } } },
+      "then": { "properties": { "payload": { "required": ["member"] } } } },
+    { "if": { "properties": { "type": { "const": "MemberLeftProject" } } },
+      "then": { "properties": { "payload": { "required": ["userId"] } } } },
+    { "if": { "properties": { "type": { "pattern": "^Project" } } },
+      "then": { "properties": { "payload": { "required": ["project"] } } } }
+  ],
+  "$defs": {
+    "task": {
+      "type": "object",
+      "required": ["id", "projectId", "boardId", "columnId", "number", "key", "title", "priority", "rank", "assigneeIds", "labelIds", "version", "fieldVersions"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": ["string", "null"], "maxLength": 20000 },
+        "priority": { "enum": ["none", "low", "medium", "high", "urgent"] },
+        "dueDate": { "type": ["string", "null"], "format": "date" },
+        "version": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}
