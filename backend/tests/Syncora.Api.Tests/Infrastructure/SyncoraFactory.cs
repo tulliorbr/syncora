@@ -16,7 +16,7 @@ namespace Syncora.Api.Tests.Infrastructure;
 /// </summary>
 public sealed class SyncoraFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:17-alpine")
+    private readonly PostgreSqlContainer _db = new PostgreSqlBuilder(Environment.GetEnvironmentVariable("TEST_POSTGRES_IMAGE") ?? "postgres:17-alpine")
         .WithDatabase("syncora_tests")
         .WithUsername("syncora")
         .WithPassword("syncora")

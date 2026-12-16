@@ -13,6 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # Docker Hub refuses anonymous pulls from shared runners (rate limit): use the official images from the ECR Public mirror.
+  MIRROR: public.ecr.aws/docker/library
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
@@ -36,10 +38,11 @@ jobs:
           dotnet tool restore
           dotnet ef migrations has-pending-model-changes -p src/Syncora.Api --no-build --configuration Release
       - name: Pre-pull test images (anonymous pulls from inside Testcontainers can be refused on hosted runners)
-        run: docker pull postgres:17-alpine
+        run: docker pull $MIRROR/postgres:17-alpine
       - name: Tests (domain + API integration via Testcontainers)
         env:
           TESTCONTAINERS_RYUK_DISABLED: "true" # ephemeral runner: no reaper container (and no extra image pull) needed
+          TEST_POSTGRES_IMAGE: public.ecr.aws/docker/library/postgres:17-alpine
         run: dotnet test --no-build -c Release --logger "trx;LogFilePrefix=results" --collect "XPlat Code Coverage"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -75,7 +78,7 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: postgres:17-alpine
+        image: public.ecr.aws/docker/library/postgres:17-alpine
         env:
           POSTGRES_DB: syncora_e2e
           POSTGRES_USER: syncora
@@ -118,11 +121,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: false
-          tags: syncora:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      # Plain BuildKit from the runner's Docker engine: setup-buildx would pull its own image from Docker Hub.
+      - name: Build image (not pushed)
+        run: docker build --build-arg NODE_IMAGE=$MIRROR/node:24-alpine -t syncora:ci .
