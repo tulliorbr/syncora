@@ -1,0 +1,365 @@
+{
+ "description": "Golden cases for Rank.Between; both backend (Syncora.Domain.Tests) and frontend (src/lib/rank.test.ts) must produce these exact values (ADR-006).",
+ "cases": [
+  {
+   "before": null,
+   "after": null,
+   "expected": "V"
+  },
+  {
+   "before": "V",
+   "after": null,
+   "expected": "l"
+  },
+  {
+   "before": null,
+   "after": "V",
+   "expected": "G"
+  },
+  {
+   "before": "a",
+   "after": "b",
+   "expected": "aV"
+  },
+  {
+   "before": "1",
+   "after": "2",
+   "expected": "1V"
+  },
+  {
+   "before": "z",
+   "after": null,
+   "expected": "zV"
+  },
+  {
+   "before": null,
+   "after": "1",
+   "expected": "0V"
+  },
+  {
+   "before": "V",
+   "after": "W",
+   "expected": "VV"
+  },
+  {
+   "before": "Vz",
+   "after": "W",
+   "expected": "VzV"
+  },
+  {
+   "before": "A",
+   "after": "AA",
+   "expected": "A5"
+  },
+  {
+   "before": "abc",
+   "after": "abd",
+   "expected": "abcV"
+  },
+  {
+   "before": "0001",
+   "after": "0002",
+   "expected": "0001V"
+  },
+  {
+   "before": "a",
+   "after": "b",
+   "expected": "aV"
+  },
+  {
+   "before": "aV",
+   "after": "b",
+   "expected": "al"
+  },
+  {
+   "before": "al",
+   "after": "b",
+   "expected": "at"
+  },
+  {
+   "before": "at",
+   "after": "b",
+   "expected": "ax"
+  },
+  {
+   "before": "ax",
+   "after": "b",
+   "expected": "az"
+  },
+  {
+   "before": "az",
+   "after": "b",
+   "expected": "azV"
+  },
+  {
+   "before": "azV",
+   "after": "b",
+   "expected": "azl"
+  },
+  {
+   "before": "azl",
+   "after": "b",
+   "expected": "azt"
+  },
+  {
+   "before": "azt",
+   "after": "b",
+   "expected": "azx"
+  },
+  {
+   "before": "azx",
+   "after": "b",
+   "expected": "azz"
+  },
+  {
+   "before": "azz",
+   "after": "b",
+   "expected": "azzV"
+  },
+  {
+   "before": "azzV",
+   "after": "b",
+   "expected": "azzl"
+  },
+  {
+   "before": "azzl",
+   "after": "b",
+   "expected": "azzt"
+  },
+  {
+   "before": "azzt",
+   "after": "b",
+   "expected": "azzx"
+  },
+  {
+   "before": "azzx",
+   "after": "b",
+   "expected": "azzz"
+  },
+  {
+   "before": "azzz",
+   "after": "b",
+   "expected": "azzzV"
+  },
+  {
+   "before": "azzzV",
+   "after": "b",
+   "expected": "azzzl"
+  },
+  {
+   "before": "azzzl",
+   "after": "b",
+   "expected": "azzzt"
+  },
+  {
+   "before": "azzzt",
+   "after": "b",
+   "expected": "azzzx"
+  },
+  {
+   "before": "azzzx",
+   "after": "b",
+   "expected": "azzzz"
+  },
+  {
+   "before": "azzzz",
+   "after": "b",
+   "expected": "azzzzV"
+  },
+  {
+   "before": "azzzzV",
+   "after": "b",
+   "expected": "azzzzl"
+  },
+  {
+   "before": "azzzzl",
+   "after": "b",
+   "expected": "azzzzt"
+  },
+  {
+   "before": "azzzzt",
+   "after": "b",
+   "expected": "azzzzx"
+  },
+  {
+   "before": "azzzzx",
+   "after": "b",
+   "expected": "azzzzz"
+  },
+  {
+   "before": "azzzzz",
+   "after": "b",
+   "expected": "azzzzzV"
+  },
+  {
+   "before": "azzzzzV",
+   "after": "b",
+   "expected": "azzzzzl"
+  },
+  {
+   "before": "azzzzzl",
+   "after": "b",
+   "expected": "azzzzzt"
+  },
+  {
+   "before": "azzzzzt",
+   "after": "b",
+   "expected": "azzzzzx"
+  },
+  {
+   "before": "azzzzzx",
+   "after": "b",
+   "expected": "azzzzzz"
+  },
+  {
+   "before": "azzzzzz",
+   "after": "b",
+   "expected": "azzzzzzV"
+  },
+  {
+   "before": "azzzzzzV",
+   "after": "b",
+   "expected": "azzzzzzl"
+  },
+  {
+   "before": "azzzzzzl",
+   "after": "b",
+   "expected": "azzzzzzt"
+  },
+  {
+   "before": "azzzzzzt",
+   "after": "b",
+   "expected": "azzzzzzx"
+  },
+  {
+   "before": "azzzzzzx",
+   "after": "b",
+   "expected": "azzzzzzz"
+  },
+  {
+   "before": "azzzzzzz",
+   "after": "b",
+   "expected": "azzzzzzzV"
+  },
+  {
+   "before": "azzzzzzzV",
+   "after": "b",
+   "expected": "azzzzzzzl"
+  },
+  {
+   "before": "azzzzzzzl",
+   "after": "b",
+   "expected": "azzzzzzzt"
+  },
+  {
+   "before": "azzzzzzzt",
+   "after": "b",
+   "expected": "azzzzzzzx"
+  },
+  {
+   "before": "azzzzzzzx",
+   "after": "b",
+   "expected": "azzzzzzzz"
+  },
+  {
+   "before": null,
+   "after": "V",
+   "expected": "G"
+  },
+  {
+   "before": null,
+   "after": "G",
+   "expected": "8"
+  },
+  {
+   "before": null,
+   "after": "8",
+   "expected": "4"
+  },
+  {
+   "before": null,
+   "after": "4",
+   "expected": "2"
+  },
+  {
+   "before": null,
+   "after": "2",
+   "expected": "1"
+  },
+  {
+   "before": null,
+   "after": "1",
+   "expected": "0V"
+  },
+  {
+   "before": null,
+   "after": "0V",
+   "expected": "0G"
+  },
+  {
+   "before": null,
+   "after": "0G",
+   "expected": "08"
+  },
+  {
+   "before": null,
+   "after": "08",
+   "expected": "04"
+  },
+  {
+   "before": null,
+   "after": "04",
+   "expected": "02"
+  },
+  {
+   "before": null,
+   "after": "02",
+   "expected": "01"
+  },
+  {
+   "before": null,
+   "after": "01",
+   "expected": "00V"
+  },
+  {
+   "before": null,
+   "after": "00V",
+   "expected": "00G"
+  },
+  {
+   "before": null,
+   "after": "00G",
+   "expected": "008"
+  },
+  {
+   "before": null,
+   "after": "008",
+   "expected": "004"
+  },
+  {
+   "before": null,
+   "after": "004",
+   "expected": "002"
+  },
+  {
+   "before": null,
+   "after": "002",
+   "expected": "001"
+  },
+  {
+   "before": null,
+   "after": "001",
+   "expected": "000V"
+  },
+  {
+   "before": null,
+   "after": "000V",
+   "expected": "000G"
+  },
+  {
+   "before": null,
+   "after": "000G",
+   "expected": "0008"
+  }
+ ]
+}

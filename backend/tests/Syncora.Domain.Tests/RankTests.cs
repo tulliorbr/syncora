@@ -75,3 +75,23 @@ public class RankTests
         ranks.Distinct().Count().ShouldBe(n);
     }
 }
+
+/// <summary>Cross-implementation parity with the frontend port (src/lib/rank.ts) via a shared golden file.</summary>
+public sealed class RankGoldenTests
+{
+    public static TheoryData<string?, string?, string> Cases()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "specs"))) dir = dir.Parent;
+        var json = File.ReadAllText(Path.Combine(dir!.FullName, "specs", "12-concurrency", "contracts", "rank-golden.json"));
+        var data = new TheoryData<string?, string?, string>();
+        foreach (var c in System.Text.Json.JsonDocument.Parse(json).RootElement.GetProperty("cases").EnumerateArray())
+            data.Add(c.GetProperty("before").GetString(), c.GetProperty("after").GetString(), c.GetProperty("expected").GetString()!);
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void Matches_shared_golden_case(string? before, string? after, string expected) =>
+        Rank.Between(before, after).ShouldBe(expected);
+}

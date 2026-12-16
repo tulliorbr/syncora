@@ -32,3 +32,6 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# SPA build output (produced by frontend `npm run build`, embedded in the API image)
+backend/src/Syncora.Api/wwwroot/
