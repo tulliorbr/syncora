@@ -1,0 +1,25 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec) — free web service built from the Dockerfile.
+# The database is external (Neon free tier): Render's own free Postgres expires after 30 days.
+# Step-by-step guide: docs/DEPLOY.md
+services:
+  - type: web
+    name: syncora
+    runtime: docker
+    plan: free
+    region: virginia            # same region as the Neon database (AWS us-east-1) for low latency
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health/ready
+    autoDeploy: true
+    envVars:
+      - key: ConnectionStrings__Default
+        sync: false             # asked for in the dashboard; never committed
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: PORT               # tells Render which port the container listens on
+        value: "8080"
+      - key: Proxy__TrustForwardedHeaders
+        value: "true"           # behind Render's proxy: real client IP (rate limits) and https scheme (cookies, Origin check)
+      - key: DOTNET_gcServer
+        value: "0"              # workstation GC: smaller memory footprint on the 512 MB free instance
+      - key: RateLimiting__Enabled
+        value: "true"

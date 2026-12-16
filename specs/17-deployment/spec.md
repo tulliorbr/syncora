@@ -34,6 +34,7 @@ As migrations são aplicadas no startup (`Database:MigrateOnStartup=true`). Com 
 | `ConnectionStrings__Default` | string do Postgres gerenciado com `SSL Mode=Require` | Segredo da plataforma; nunca no repositório. |
 | `ASPNETCORE_ENVIRONMENT` | `Production` | |
 | `Proxy__TrustForwardedHeaders` | `true` **somente** atrás do proxy da plataforma | Sem isso, IP e esquema reais não chegam à API. Com isso num serviço exposto diretamente, qualquer cliente forja `X-Forwarded-For` e burla o rate limit por IP. Por isso o padrão é `false`, coberto por `EdgeSecurityTests`. `ForwardLimit=1`: só o último salto é considerado. |
+| `Proxy__ForwardLimit` | `1` (padrão); `2` se a plataforma tiver dois proxies na frente | Quantos saltos de `X-Forwarded-For` são confiáveis. Se todos os visitantes compartilharem o mesmo limite de login, o IP visto é o do proxy interno da plataforma. |
 | `Security__AllowedOrigins__0` | vazio (mesma origem) | Só se a SPA for servida de outro domínio. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_HEADERS` | coletor OTLP do provedor de observabilidade | Opcional. Sem a variável, os logs JSON vão para o stdout da plataforma. |
 | `RateLimiting__Enabled` | `true` | `false` apenas em testes. |
@@ -60,6 +61,10 @@ O sistema foi desenhado para tolerar isso sem perder dados:
 - **Presença.** Fica em memória e é zerada no restart. Os clientes reconectados a reconstroem em segundos.
 - **Outbox.** Eventos `pending` sobrevivem no Postgres e são publicados quando a instância volta (SPEC-EVT). Nada se perde.
 - **Postgres serverless suspenso.** A primeira consulta acorda o banco. O `/health/ready` pode falhar nos primeiros segundos, então configure o probe de prontidão com um `start period` folgado.
+
+### 4.2 Opção escolhida (2026-12-16)
+
+**Render Free (Blueprint em `render.yaml`) + Neon Free.** Passo a passo, limites e motivos em [`docs/DEPLOY.md`](../../docs/DEPLOY.md). Validado localmente com os limites da instância gratuita (512 MB, 0,1 CPU, Production, atrás de proxy HTTPS): saudável em ~50 s com migração do zero, ~80 MB de RAM, cookies `__Host-` Secure/HttpOnly, cadastro, sessão e negociação do SignalR funcionando. **Não manter acordado com ping:** com a API ativa, o despachante consulta o banco continuamente e o Neon passaria das 100 CU-h gratuitas no mês.
 
 ## 5. Procedimento de deploy (runbook)
 

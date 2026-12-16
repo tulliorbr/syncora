@@ -181,12 +181,12 @@ builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
 });
 // Forwarded headers are trusted only behind a known reverse proxy (PaaS edge). Otherwise any client could spoof
-// X-Forwarded-For and dodge the per-IP rate limits on auth (NFR-SEC-005). ForwardLimit=1 → only the hop the proxy appended.
+// X-Forwarded-For and dodge the per-IP rate limits on auth (NFR-SEC-005). ForwardLimit (Proxy:ForwardLimit, default 1) → only the hops our own proxies appended.
 var trustForwarded = config.GetValue("Proxy:TrustForwardedHeaders", false);
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    o.ForwardLimit = 1;
+    o.ForwardLimit = Math.Clamp(config.GetValue("Proxy:ForwardLimit", 1), 1, 5);
     o.KnownIPNetworks.Clear();
     o.KnownProxies.Clear();
 });
