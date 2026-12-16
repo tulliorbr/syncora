@@ -110,3 +110,25 @@ test('a mention notifies the mentioned user in real time', async ({ browser }) =
   await expect(card(bob, 'A fazer', title)).toContainText('1')
 })
 
+
+test('a member removed while viewing the board loses access immediately', async ({ browser }) => {
+  const { ana, bob } = await setupTeam(browser)
+  await ana.page.getByRole('button', { name: 'Membros' }).click()
+  const bobId = await ana.page.evaluate(async () => {
+    const path = location.pathname.split('/')
+    const members = await (await fetch(`/api/projects/${path[2]}/members`)).json()
+    return members.find((m: { displayName: string }) => m.displayName === 'Bob').userId as string
+  })
+  await ana.page.evaluate(async (id) => {
+    const xsrf = decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)![1])
+    const projectId = location.pathname.split('/')[2]
+    const res = await fetch(`/api/projects/${projectId}/members/${id}`, {
+      method: 'DELETE',
+      headers: { 'X-XSRF-TOKEN': xsrf, 'Idempotency-Key': crypto.randomUUID() },
+    })
+    if (!res.ok) throw new Error(`remove failed ${res.status}`)
+  }, bobId)
+
+  await expect(bob.page.getByRole('heading', { name: 'Acesso removido' })).toBeVisible()
+  await expect(bob.page.getByTestId('task-card')).toHaveCount(0)
+})

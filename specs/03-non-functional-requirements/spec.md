@@ -106,7 +106,7 @@ Definir metas **mensuráveis** de desempenho, capacidade, confiabilidade, segura
 ### 3.9 Portabilidade e operação (PORT)
 | ID | Requisito | Verificação |
 |---|---|---|
-| NFR-PORT-001 | `docker compose up` sobe o ambiente completo (API, SPA, Postgres, Aspire Dashboard, Mailpit) em Windows, macOS e Linux, sem passos manuais além de copiar `.env.example`. | CI (job de compose smoke) + README |
+| NFR-PORT-001 | `docker compose up` sobe o ambiente completo (API servindo a SPA, Postgres, Aspire Dashboard) em Windows, macOS e Linux, sem passos manuais além de copiar `.env.example`. | CI (job de compose smoke) + README |
 | NFR-PORT-002 | O desenvolvimento roda sem Docker para API e SPA (só o Postgres em container), com hot reload. | README |
 | NFR-PORT-003 | A imagem da API é multi-stage, roda como usuário não root e tem no máximo cerca de 250 MB. | CI |
 | NFR-PORT-004 | O host de deploy suporta WebSocket persistente e processo long-running. Comportamento de suspensão documentado (ADR-013). | SPEC-DEPLOY |

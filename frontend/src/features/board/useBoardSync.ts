@@ -2,13 +2,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { api, isApiError } from '../../lib/api'
 import type { BoardSnapshot, EventEnvelope, EventsPage } from '../../lib/types'
-import { joinProject, leaveProject, onProjectEvent, onResync, viewBoard } from '../../realtime/connection'
+import { joinProject, leaveProject, onAccessRevoked, onProjectEvent, onResync, viewBoard } from '../../realtime/connection'
 import { applyEvent } from '../../realtime/boardReducer'
 import { EventSequencer } from '../../realtime/sequencer'
 
 export const boardKey = (boardId: string) => ['board', boardId] as const
 
-export type SyncState = 'loading' | 'live' | 'catching-up' | 'resyncing'
+export type SyncState = 'loading' | 'live' | 'catching-up' | 'resyncing' | 'revoked'
 
 /**
  * Keeps the board query in sync with the project's event stream (SPEC-RT §7):
@@ -83,6 +83,13 @@ export function useBoardSync(projectId: string, boardId: string) {
 
     const offEvent = onProjectEvent(projectId, onEvent)
     const offResync = onResync(() => void catchUp().catch(() => undefined))
+    // FR-RT-012: access removed while viewing → stop syncing and drop the cached board (no stale data kept).
+    const offRevoked = onAccessRevoked((pid) => {
+      if (pid !== projectId) return
+      disposed = true
+      qc.removeQueries({ queryKey: boardKey(boardId) })
+      setSync('revoked')
+    })
 
     void (async () => {
       try {
@@ -106,6 +113,7 @@ export function useBoardSync(projectId: string, boardId: string) {
       disposed = true
       offEvent()
       offResync()
+      offRevoked()
       void viewBoard(null)
       void leaveProject(projectId)
     }

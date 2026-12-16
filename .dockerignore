@@ -1,0 +1,13 @@
+**/node_modules
+**/bin
+**/obj
+**/test-results
+**/playwright-report
+**/coverage*
+backend/src/Syncora.Api/wwwroot
+.git
+.vs
+.vscode
+.idea
+*.md
+!README.md

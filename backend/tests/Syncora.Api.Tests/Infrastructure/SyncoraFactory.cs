@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Syncora.Api.Infrastructure.Outbox;
 using Testcontainers.PostgreSql;
 
@@ -22,6 +23,7 @@ public sealed class SyncoraFactory : WebApplicationFactory<Program>, IAsyncLifet
         .Build();
 
     public PublisherFaults Faults { get; } = new();
+    public LogSink Logs { get; } = new();
     public string ConnectionString => _db.GetConnectionString();
 
     public async Task InitializeAsync()
@@ -50,6 +52,7 @@ public sealed class SyncoraFactory : WebApplicationFactory<Program>, IAsyncLifet
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton(Faults);
+            services.AddSingleton<ILoggerProvider>(Logs);
             services.RemoveAll<IEventPublisher>();
             services.AddScoped<HubEventPublisher>();
             services.AddScoped<IEventPublisher>(sp => new FaultyPublisher(sp.GetRequiredService<HubEventPublisher>(), Faults));
@@ -91,4 +94,20 @@ public sealed class FaultyPublisher(IEventPublisher inner, PublisherFaults fault
 public sealed class ApiCollection : ICollectionFixture<SyncoraFactory>
 {
     public const string Name = "api";
+}
+
+/// <summary>Captures every formatted log message of the test host (used to assert no secrets reach logs).</summary>
+public sealed class LogSink : ILoggerProvider
+{
+    public ConcurrentQueue<string> Messages { get; } = new();
+    public ILogger CreateLogger(string categoryName) => new Sink(this);
+    public void Dispose() { }
+
+    private sealed class Sink(LogSink owner) : ILogger
+    {
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            owner.Messages.Enqueue(formatter(state, exception) + (exception is null ? "" : " " + exception));
+    }
 }

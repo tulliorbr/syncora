@@ -64,6 +64,14 @@ export function BoardPage() {
     return f ? cols.map((c) => ({ ...c, tasks: c.tasks.filter((t) => t.title.toLowerCase().includes(f) || t.key.toLowerCase().includes(f)) })) : cols
   }, [snapshot, moves, filter])
 
+  if (board.sync === 'revoked')
+    return (
+      <div className="mx-auto max-w-md px-4 py-24 text-center" role="alert">
+        <h1 className="text-xl font-semibold">Acesso removido</h1>
+        <p className="mt-2 text-sm text-slate-500">Você não tem mais acesso a este projeto.</p>
+        <a href="/" className="mt-6 inline-block text-sm font-medium text-brand-600 hover:underline">Voltar ao início</a>
+      </div>
+    )
   if (board.isError) return isApiError(board.error) && board.error.status === 404 ? <NotFound /> : <p className="p-6 text-red-600">{errorMessage(board.error)}</p>
   if (!snapshot) return <Spinner className="m-auto mt-24 size-6" />
 

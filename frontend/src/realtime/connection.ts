@@ -62,7 +62,7 @@ function build() {
     revokedListeners.forEach((l) => l(m.projectId))
   })
 
-  conn.onreconnecting(() => set({ status: 'reconnecting' }))
+  conn.onreconnecting(() => set({ status: navigator.onLine ? 'reconnecting' : 'offline' }))
   conn.onreconnected(async () => {
     set({ status: 'connected' })
     await rejoinAll()
@@ -88,6 +88,18 @@ async function rejoinAll() {
   }
   if (currentView.board) await connection!.invoke('ViewBoard', currentView.board).catch(() => undefined)
   if (currentView.task) await connection!.invoke('ViewTask', currentView.task).catch(() => undefined)
+}
+
+// The browser knows about network loss long before SignalR's keep-alive timeout (~30 s): reflect it immediately so the
+// user never believes changes are syncing while offline, and resync as soon as the network is back (FR-RT-008/009).
+if (typeof window !== 'undefined') {
+  window.addEventListener('offline', () => set({ status: 'offline' }))
+  window.addEventListener('online', () => {
+    if (connection?.state === signalR.HubConnectionState.Connected) {
+      set({ status: 'connected' })
+      resyncListeners.forEach((l) => l()) // catch-up is idempotent: events applied twice are dropped by seq
+    } else if (connection) void ensureStarted().catch(() => undefined)
+  })
 }
 
 export async function ensureStarted() {

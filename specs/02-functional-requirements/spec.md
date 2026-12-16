@@ -27,7 +27,7 @@ Os FRs de área vivem nas próprias specs. Esta spec só os referencia, para evi
 | FR-X-006 | Identificadores públicos são UUID v7 (ordenáveis no tempo). Números sequenciais só para a chave legível da tarefa (`SYN-42`). |
 | FR-X-007 | Interface em **pt-BR**, com textos centralizados (preparados para i18n, sem outras línguas no MVP). |
 | FR-X-008 | Toda tela de dados tem estados de **carregando** (skeleton), **vazio** (com ação sugerida), **erro** (com repetir) e **somente leitura** quando aplicável. |
-| FR-X-009 | Mutações retornam `{ ...entidade, version, seq }`. O `seq` é o do evento gerado ou o atual, se não houve mudança. |
+| FR-X-009 | Mutações de domínio retornam `{ data: <entidade com version>, seq }`. O `seq` é o do evento gerado ou o atual, se não houve mudança. (Revisado na Fase G: o envelope separa a entidade do metadado de sincronização.) |
 | FR-X-010 | Respostas de leitura de entidade versionada incluem `ETag: "v{version}"`. |
 | FR-X-011 | Toda requisição carrega ou recebe um correlation ID (W3C `traceparent`), devolvido no Problem Details (`traceId`). |
 
@@ -87,90 +87,90 @@ Os FRs de área vivem nas próprias specs. Esta spec só os referencia, para evi
 | FR-X-006 | Identificadores públicos são UUID v7 (ordenáveis no tempo). Números sequenciais só para a chave legível da … | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
 | FR-X-007 | Interface em **pt-BR**, com textos centralizados (preparados para i18n, sem outras línguas no MVP). | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
 | FR-X-008 | Toda tela de dados tem estados de **carregando** (skeleton), **vazio** (com ação sugerida), **erro** (com r… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-X-009 | Mutações retornam `{ ...entidade, version, seq }`. O `seq` é o do evento gerado ou o atual, se não houve mu… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
+| FR-X-009 | Mutações de domínio retornam `{ data: <entidade com version>, seq }`. O `seq` é o do evento gerado ou o atu… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
 | FR-X-010 | Respostas de leitura de entidade versionada incluem `ETag: "v{version}"`. | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
 | FR-X-011 | Toda requisição carrega ou recebe um correlation ID (W3C `traceparent`), devolvido no Problem Details (`tra… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-AUTH-001 | O visitante se cadastra com nome de exibição, e-mail e senha. \\| MVP \\| [SPEC-AUTH](../06-authentication-an… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-AUTH-002 | Após o cadastro, a sessão é iniciada automaticamente. \\| MVP \\| [SPEC-AUTH](../06-authentication-and-author… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-AUTH-003 | A senha é validada pela política BR-AUTH-003, com feedback inline. \\| MVP \\| [SPEC-AUTH](../06-authenticati… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-AUTH-004 | O usuário faz login com e-mail e senha, com a opção "manter conectado". \\| MVP \\| [SPEC-AUTH](../06-authent… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-AUTH-005 | O logout encerra a sessão e as conexões de tempo real daquela sessão. \\| MVP \\| [SPEC-AUTH](../06-authentic… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-AUTH-006 | A sessão expira conforme BR-AUTH-006. Após a expiração, HTTP retorna 401 e o hub encerra a conexão. \\| MVP … | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-AUTH-007 | `GET /api/me` retorna o perfil, as organizações e os papéis do usuário. \\| MVP \\| [SPEC-AUTH](../06-authent… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-AUTH-008 | O usuário edita o nome de exibição. O avatar é gerado (iniciais + cor determinística). \\| MVP \\| [SPEC-AUTH… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-AUTH-009 | O usuário troca a senha informando a atual. As outras sessões são invalidadas. \\| MVP \\| [SPEC-AUTH](../06-… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-AUTH-010 | Todo endpoint de domínio exige autenticação e autoriza pelo papel efetivo (§6.2). \\| MVP \\| [SPEC-AUTH](../… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-AUTH-011 | O hub exige autenticação, e cada entrada em grupo é autorizada consultando o banco (SPEC-RT). \\| MVP \\| [SP… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-AUTH-012 | Mutações HTTP exigem proteção CSRF (token antiforgery + SameSite). \\| MVP \\| [SPEC-AUTH](../06-authenticati… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ORG-001 | O usuário cria uma organização (nome) e vira `Owner`. \\| MVP \\| [SPEC-ORG](../07-organizations-and-projects… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ORG-002 | Admin/Owner renomeia a org. \\| MVP \\| [SPEC-ORG](../07-organizations-and-projects/spec.md) \| MVP \| [SPEC-FR… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ORG-003 | O usuário lista as próprias orgs e troca a org ativa. A última usada é lembrada. \\| MVP \\| [SPEC-ORG](../07… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ORG-004 | Membros da org são listados (nome, e-mail, papel, data de entrada), com paginação. \\| MVP \\| [SPEC-ORG](../… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ORG-005 | Admin/Owner altera o papel de um membro e remove membros (respeitando BR-AUTH-013 e a matriz). \\| MVP \\| [S… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ORG-006 | Admin/Owner convida por e-mail para a org com um papel e, opcionalmente, para 1..N projetos com papel de pr… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ORG-007 | O convite gera um link com token de uso único, válido por 7 dias. No MVP o link é exibido para cópia e regi… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ORG-008 | Convites pendentes são listados, reenviados (gera um token novo e invalida o anterior) e revogados. \\| MVP … | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ORG-009 | O convidado aceita o convite (com cadastro ou com a conta existente do mesmo e-mail). \\| MVP \\| [SPEC-ORG](… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ORG-010 | Ao aceitar, as filiações de org e de projeto são criadas de forma atômica. \\| MVP \\| [SPEC-ORG](../07-organ… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ORG-011 | O membro sai da org voluntariamente (exceto o último Owner). \\| MVP \\| [SPEC-ORG](../07-organizations-and-p… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ORG-012 | A remoção de um membro da org remove também todas as filiações dele aos projetos da org. \\| MVP \\| [SPEC-OR… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PROJ-001 | Um membro da org cria um projeto (nome, chave, descrição opcional) e vira ProjectAdmin. \\| MVP \\| [SPEC-ORG… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PROJ-002 | Ao criar um projeto, o sistema cria o quadro padrão (BR-BOARD-001). \\| MVP \\| [SPEC-ORG](../07-organization… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PROJ-003 | A chave do projeto é sugerida a partir do nome e pode ser editada até a criação da primeira tarefa. \\| MVP … | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PROJ-004 | ProjectAdmin edita o nome e a descrição. \\| MVP \\| [SPEC-ORG](../07-organizations-and-projects/spec.md) \| M… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PROJ-005 | ProjectAdmin arquiva e restaura o projeto. Arquivado = somente leitura e oculto da lista padrão. \\| MVP \\| … | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PROJ-006 | O dashboard lista os projetos visíveis ao usuário (ativos por padrão, com filtro "arquivados"), com contado… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PROJ-007 | ProjectAdmin adiciona membros **da org** ao projeto com um papel. \\| MVP \\| [SPEC-ORG](../07-organizations-… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PROJ-008 | ProjectAdmin convida um e-mail de fora da org para o projeto, o que gera um convite de org `Member` + proje… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PROJ-009 | ProjectAdmin altera o papel de um membro do projeto. \\| MVP \\| [SPEC-ORG](../07-organizations-and-projects/… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PROJ-010 | ProjectAdmin remove um membro do projeto, com revogação imediata (BR-AUTH-020). \\| MVP \\| [SPEC-ORG](../07-… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PROJ-011 | Um membro do projeto sai do projeto voluntariamente. \\| MVP \\| [SPEC-ORG](../07-organizations-and-projects/… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PROJ-012 | Mudanças de membros publicam `MemberJoinedProject`, `MemberLeftProject` e `MemberRoleChanged` em tempo real… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-BOARD-001 | Todo projeto novo nasce com um quadro padrão (BR-BOARD-001). \\| MVP \\| [SPEC-BOARD](../08-boards-and-column… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-BOARD-002 | ProjectAdmin cria quadros adicionais no projeto. Cada quadro novo nasce com as colunas padrão. \\| MVP \\| [S… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-BOARD-003 | ProjectAdmin renomeia um quadro. \\| MVP \\| [SPEC-BOARD](../08-boards-and-columns/spec.md) \| MVP \| [SPEC-FR]… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-BOARD-004 | ProjectAdmin arquiva e restaura um quadro (o último quadro ativo não pode ser arquivado). \\| MVP \\| [SPEC-B… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-BOARD-005 | Os membros listam os quadros do projeto e alternam entre eles. A URL identifica o quadro. \\| MVP \\| [SPEC-B… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-BOARD-006 | `GET` do quadro retorna um **snapshot consistente**: quadro, colunas ativas, tarefas ativas (resumo do card… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-COL-001 | ProjectAdmin cria uma coluna (nome, categoria e posição; por padrão, no fim). \\| MVP \\| [SPEC-BOARD](../08-… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-COL-002 | ProjectAdmin renomeia uma coluna e muda a categoria dela. \\| MVP \\| [SPEC-BOARD](../08-boards-and-columns/s… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-COL-003 | ProjectAdmin reordena colunas com drag and drop **ou** teclado / menu "Mover para a esquerda/direita". \\| M… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-COL-004 | ProjectAdmin define um limite WIP opcional. Acima do limite, a coluna mostra um alerta visual (não bloqueia… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-COL-005 | Coluna de categoria `done` marca `completedAt` nas tarefas que entram nela e limpa o campo nas que saem. \\|… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-COL-006 | ProjectAdmin arquiva uma coluna **sem tarefas ativas**. Uma coluna com tarefas exige mover ou arquivar as t… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-COL-007 | ProjectAdmin restaura uma coluna arquivada (ela volta no fim do quadro). \\| MVP \\| [SPEC-BOARD](../08-board… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-COL-008 | Todas as mudanças de quadro e coluna são publicadas em tempo real aos membros do projeto. \\| MVP \\| [SPEC-B… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-001 | O Editor cria uma tarefa numa coluna informando só o título (criação inline no fim da coluna, ou no topo pe… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-002 | A tarefa recebe um número sequencial do projeto e a chave `CHAVE-N`. \\| MVP \\| [SPEC-TASK](../09-tasks-and-… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-003 | O detalhe da tarefa abre num painel com URL própria (`/o/{org}/p/{KEY}/t/{n}`) e é acessível por deep link.… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-004 | O Editor edita título, descrição, prioridade e prazo. A edição é **parcial** (só os campos enviados) e cond… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-005 | O Editor adiciona e remove responsáveis (membros do projeto). \\| MVP \\| [SPEC-TASK](../09-tasks-and-comment… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-006 | O Editor move a tarefa entre colunas do mesmo quadro e reordena dentro da coluna, com **drag and drop, tecl… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-007 | O Editor adiciona e remove etiquetas da tarefa. \\| MVP \\| [SPEC-TASK](../09-tasks-and-comments/spec.md) \| M… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-008 | O Editor cria, renomeia, recolore e arquiva etiquetas do projeto. \\| MVP \\| [SPEC-TASK](../09-tasks-and-com… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-009 | O card e o detalhe mostram as datas de criação, atualização e conclusão, além do prazo. O prazo vencido apa… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-010 | O Editor arquiva uma tarefa. Ela sai do quadro de todos em tempo real. \\| MVP \\| [SPEC-TASK](../09-tasks-an… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-011 | A visão "Arquivadas" lista as tarefas arquivadas do projeto (paginada, com busca). \\| MVP \\| [SPEC-TASK](..… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-012 | O Editor restaura uma tarefa arquivada (BR-TASK-031). \\| MVP \\| [SPEC-TASK](../09-tasks-and-comments/spec.m… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-013 | O status exibido é derivado da categoria da coluna (`A fazer`, `Em andamento`, `Concluído`). \\| MVP \\| [SPE… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-014 | Toda mutação de tarefa é publicada em tempo real e reflete no card e no detalhe abertos de outros usuários.… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-TASK-015 | A UI mostra o estado de sincronização por item: pendente, falhou (com repetir), conflito (com resolver). \\|… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-CMT-001 | O Editor adiciona um comentário em markdown a uma tarefa. \\| MVP \\| [SPEC-TASK](../09-tasks-and-comments/sp… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-CMT-002 | O editor de comentário oferece autocomplete de `@` com os membros do projeto. As menções válidas geram noti… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-CMT-003 | O autor edita o próprio comentário. O comentário exibe "(editado)". \\| MVP \\| [SPEC-TASK](../09-tasks-and-c… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-CMT-004 | O autor exclui o próprio comentário, e o ProjectAdmin exclui qualquer um. Fica o marcador "Comentário remov… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-CMT-005 | Os comentários são listados em ordem cronológica, com paginação por cursor ("carregar anteriores"). \\| MVP … | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-CMT-006 | Comentários novos, editados e excluídos aparecem em tempo real para quem tem a tarefa aberta, e o contador … | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ACT-001 | O detalhe da tarefa mostra o histórico de atividades (cronológico, paginado), intercalável com os comentári… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ACT-002 | O projeto tem um feed de atividade recente (paginado). \\| MVP \\| [SPEC-TASK](../09-tasks-and-comments/spec.… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ACT-003 | Cada entrada registra o ator, o momento, a ação e, para campos curtos, o valor anterior → o novo. Na descri… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-ACT-004 | O histórico é imutável e atualizado em tempo real. \\| MVP \\| [SPEC-TASK](../09-tasks-and-comments/spec.md) … | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-SRCH-001 | O quadro tem filtros **locais** (sobre o snapshot): texto (título/chave), responsável (eu, sem responsável,… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-SRCH-002 | Os filtros ficam refletidos na URL (link compartilhável) e combinam com E entre tipos e OU dentro do mesmo … | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-SRCH-003 | Eventos recebidos são aplicados também sob filtro: tarefas passam a aparecer ou somem conforme passam a cas… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-SRCH-004 | A busca do projeto (servidor) usa texto completo em título, descrição e chave, insensível a acentos e caixa… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-SRCH-005 | A busca aceita os mesmos filtros do quadro, mais quadro, coluna e "incluir arquivadas", e as ordenações rel… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-SRCH-006 | Resultados paginados por cursor (25 por padrão, 100 no máximo). \\| MVP \\| [SPEC-TASK](../09-tasks-and-comme… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
+| FR-AUTH-001 | O visitante se cadastra com nome de exibição, e-mail e senha. | MVP | [SPEC-AUTH](../06-authentication-and-authorization/spec.md) |
+| FR-AUTH-002 | Após o cadastro, a sessão é iniciada automaticamente. | MVP | [SPEC-AUTH](../06-authentication-and-authorization/spec.md) |
+| FR-AUTH-003 | A senha é validada pela política BR-AUTH-003, com feedback inline. | MVP | [SPEC-AUTH](../06-authentication-and-authorization/spec.md) |
+| FR-AUTH-004 | O usuário faz login com e-mail e senha, com a opção "manter conectado". | MVP | [SPEC-AUTH](../06-authentication-and-authorization/spec.md) |
+| FR-AUTH-005 | O logout encerra a sessão e as conexões de tempo real daquela sessão. | MVP | [SPEC-AUTH](../06-authentication-and-authorization/spec.md) |
+| FR-AUTH-006 | A sessão expira conforme BR-AUTH-006. Após a expiração, HTTP retorna 401 e o hub encerra a conexão. | MVP | [SPEC-AUTH](../06-authentication-and-authorization/spec.md) |
+| FR-AUTH-007 | `GET /api/me` retorna o perfil, as organizações e os papéis do usuário. | MVP | [SPEC-AUTH](../06-authentication-and-authorization/spec.md) |
+| FR-AUTH-008 | O usuário edita o nome de exibição. O avatar é gerado (iniciais + cor determinística). | MVP | [SPEC-AUTH](../06-authentication-and-authorization/spec.md) |
+| FR-AUTH-009 | O usuário troca a senha informando a atual. As outras sessões são invalidadas. | MVP | [SPEC-AUTH](../06-authentication-and-authorization/spec.md) |
+| FR-AUTH-010 | Todo endpoint de domínio exige autenticação e autoriza pelo papel efetivo (§6.2). | MVP | [SPEC-AUTH](../06-authentication-and-authorization/spec.md) |
+| FR-AUTH-011 | O hub exige autenticação, e cada entrada em grupo é autorizada consultando o banco (SPEC-RT). | MVP | [SPEC-AUTH](../06-authentication-and-authorization/spec.md) |
+| FR-AUTH-012 | Mutações HTTP exigem proteção CSRF (token antiforgery + SameSite). | MVP | [SPEC-AUTH](../06-authentication-and-authorization/spec.md) |
+| FR-ORG-001 | O usuário cria uma organização (nome) e vira `Owner`. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-ORG-002 | Admin/Owner renomeia a org. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-ORG-003 | O usuário lista as próprias orgs e troca a org ativa. A última usada é lembrada. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-ORG-004 | Membros da org são listados (nome, e-mail, papel, data de entrada), com paginação. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-ORG-005 | Admin/Owner altera o papel de um membro e remove membros (respeitando BR-AUTH-013 e a matriz). | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-ORG-006 | Admin/Owner convida por e-mail para a org com um papel e, opcionalmente, para 1..N projetos com papel de pr… | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-ORG-007 | O convite gera um link com token de uso único, válido por 7 dias. No MVP o link é exibido para cópia a quem… | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-ORG-008 | Convites pendentes são listados, reenviados (gera um token novo e invalida o anterior) e revogados. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-ORG-009 | O convidado aceita o convite (com cadastro ou com a conta existente do mesmo e-mail). | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-ORG-010 | Ao aceitar, as filiações de org e de projeto são criadas de forma atômica. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-ORG-011 | O membro sai da org voluntariamente (exceto o último Owner). | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-ORG-012 | A remoção de um membro da org remove também todas as filiações dele aos projetos da org. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-PROJ-001 | Um membro da org cria um projeto (nome, chave, descrição opcional) e vira ProjectAdmin. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-PROJ-002 | Ao criar um projeto, o sistema cria o quadro padrão (BR-BOARD-001). | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-PROJ-003 | A chave do projeto é sugerida a partir do nome e pode ser editada até a criação da primeira tarefa. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-PROJ-004 | ProjectAdmin edita o nome e a descrição. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-PROJ-005 | ProjectAdmin arquiva e restaura o projeto. Arquivado = somente leitura e oculto da lista padrão. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-PROJ-006 | O dashboard lista os projetos visíveis ao usuário (ativos por padrão, com filtro "arquivados"), com contado… | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-PROJ-007 | ProjectAdmin adiciona membros **da org** ao projeto com um papel. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-PROJ-008 | ProjectAdmin convida um e-mail de fora da org para o projeto, o que gera um convite de org `Member` + proje… | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-PROJ-009 | ProjectAdmin altera o papel de um membro do projeto. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-PROJ-010 | ProjectAdmin remove um membro do projeto, com revogação imediata (BR-AUTH-020). | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-PROJ-011 | Um membro do projeto sai do projeto voluntariamente. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-PROJ-012 | Mudanças de membros publicam `MemberJoinedProject`, `MemberLeftProject` e `MemberRoleChanged` em tempo real. | MVP | [SPEC-ORG](../07-organizations-and-projects/spec.md) |
+| FR-BOARD-001 | Todo projeto novo nasce com um quadro padrão (BR-BOARD-001). | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-BOARD-002 | ProjectAdmin cria quadros adicionais no projeto. Cada quadro novo nasce com as colunas padrão. | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-BOARD-003 | ProjectAdmin renomeia um quadro. | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-BOARD-004 | ProjectAdmin arquiva e restaura um quadro (o último quadro ativo não pode ser arquivado). | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-BOARD-005 | Os membros listam os quadros do projeto e alternam entre eles. A URL identifica o quadro. | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-BOARD-006 | `GET` do quadro retorna um **snapshot consistente**: quadro, colunas ativas, tarefas ativas (resumo do card… | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-COL-001 | ProjectAdmin cria uma coluna (nome, categoria e posição; por padrão, no fim). | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-COL-002 | ProjectAdmin renomeia uma coluna e muda a categoria dela. | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-COL-003 | ProjectAdmin reordena colunas com drag and drop **ou** teclado / menu "Mover para a esquerda/direita". | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-COL-004 | ProjectAdmin define um limite WIP opcional. Acima do limite, a coluna mostra um alerta visual (não bloqueia). | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-COL-005 | Coluna de categoria `done` marca `completedAt` nas tarefas que entram nela e limpa o campo nas que saem. | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-COL-006 | ProjectAdmin arquiva uma coluna **sem tarefas ativas**. Uma coluna com tarefas exige mover ou arquivar as t… | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-COL-007 | ProjectAdmin restaura uma coluna arquivada (ela volta no fim do quadro). | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-COL-008 | Todas as mudanças de quadro e coluna são publicadas em tempo real aos membros do projeto. | MVP | [SPEC-BOARD](../08-boards-and-columns/spec.md) |
+| FR-TASK-001 | O Editor cria uma tarefa numa coluna informando só o título (criação inline no fim da coluna, ou no topo pe… | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-002 | A tarefa recebe um número sequencial do projeto e a chave `CHAVE-N`. | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-003 | O detalhe da tarefa abre num painel com URL própria (`/o/{org}/p/{KEY}/t/{n}`) e é acessível por deep link. | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-004 | O Editor edita título, descrição, prioridade e prazo. A edição é **parcial** (só os campos enviados) e cond… | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-005 | O Editor adiciona e remove responsáveis (membros do projeto). | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-006 | O Editor move a tarefa entre colunas do mesmo quadro e reordena dentro da coluna, com **drag and drop, tecl… | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-007 | O Editor adiciona e remove etiquetas da tarefa. | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-008 | O Editor cria, renomeia, recolore e arquiva etiquetas do projeto. | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-009 | O card e o detalhe mostram as datas de criação, atualização e conclusão, além do prazo. O prazo vencido apa… | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-010 | O Editor arquiva uma tarefa. Ela sai do quadro de todos em tempo real. | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-011 | A visão "Arquivadas" lista as tarefas arquivadas do projeto (paginada, com busca). | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-012 | O Editor restaura uma tarefa arquivada (BR-TASK-031). | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-013 | O status exibido é derivado da categoria da coluna (`A fazer`, `Em andamento`, `Concluído`). | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-014 | Toda mutação de tarefa é publicada em tempo real e reflete no card e no detalhe abertos de outros usuários. | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-TASK-015 | A UI mostra o estado de sincronização por item: pendente, falhou (com repetir), conflito (com resolver). | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-CMT-001 | O Editor adiciona um comentário em markdown a uma tarefa. | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-CMT-002 | O editor de comentário oferece autocomplete de `@` com os membros do projeto. As menções válidas geram noti… | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-CMT-003 | O autor edita o próprio comentário. O comentário exibe "(editado)". | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-CMT-004 | O autor exclui o próprio comentário, e o ProjectAdmin exclui qualquer um. Fica o marcador "Comentário remov… | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-CMT-005 | Os comentários são listados em ordem cronológica, com paginação por cursor ("carregar anteriores"). | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-CMT-006 | Comentários novos, editados e excluídos aparecem em tempo real para quem tem a tarefa aberta, e o contador … | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-ACT-001 | O detalhe da tarefa mostra o histórico de atividades (cronológico, paginado), intercalável com os comentári… | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-ACT-002 | O projeto tem um feed de atividade recente (paginado). | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-ACT-003 | Cada entrada registra o ator, o momento, a ação e, para campos curtos, o valor anterior → o novo. Na descri… | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-ACT-004 | O histórico é imutável e atualizado em tempo real. | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-SRCH-001 | O quadro tem filtros **locais** (sobre o snapshot): texto (título/chave), responsável (eu, sem responsável,… | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-SRCH-002 | Os filtros ficam refletidos na URL (link compartilhável) e combinam com E entre tipos e OU dentro do mesmo … | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-SRCH-003 | Eventos recebidos são aplicados também sob filtro: tarefas passam a aparecer ou somem conforme passam a cas… | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-SRCH-004 | A busca do projeto (servidor) usa texto completo em título, descrição e chave, insensível a acentos e caixa… | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-SRCH-005 | A busca aceita os mesmos filtros do quadro, mais quadro, coluna e "incluir arquivadas", e as ordenações rel… | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
+| FR-SRCH-006 | Resultados paginados por cursor (25 por padrão, 100 no máximo). | MVP | [SPEC-TASK](../09-tasks-and-comments/spec.md) |
 | FR-RT-001 | Depois do login, o cliente mantém **uma conexão de tempo real por aba**, autenticada pela sessão. | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
 | FR-RT-002 | Ao abrir um projeto, a conexão entra no canal do projeto **somente após autorização no servidor**. Ao sair … | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
 | FR-RT-003 | O cliente recebe todos os eventos de domínio do projeto (catálogo em SPEC-RT) e os aplica **em ordem de `se… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
@@ -187,22 +187,22 @@ Os FRs de área vivem nas próprias specs. Esta spec só os referencia, para evi
 | FR-RT-014 | Abas da mesma sessão são independentes (cada uma com conexão, recuperação e estado otimista próprios) e con… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
 | FR-RT-015 | O canal pessoal do usuário (notificações e controle) funciona em qualquer tela, independentemente do projet… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
 | FR-RT-016 | Antes de sair (fechar a aba) com mutações **pendentes ou falhas**, o navegador mostra o aviso padrão de "al… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PRES-001 | O cabeçalho do projeto mostra os avatares dos membros conectados ao projeto (no máximo 5 + "+N", com a list… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PRES-002 | O quadro mostra quem está **vendo aquele quadro**. \\| MVP \\| [SPEC-PRES](../11-presence/spec.md) \| MVP \| [S… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PRES-003 | O detalhe da tarefa mostra quem está com **aquela tarefa aberta**. \\| MVP \\| [SPEC-PRES](../11-presence/spe… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PRES-004 | Um usuário com várias abas ou dispositivos aparece uma única vez. Ele sai da presença só quando a última co… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PRES-005 | A presença expira com o disconnect (após o período de carência BR-PRES-003) ou sem heartbeat dentro do TTL.… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PRES-006 | Ao entrar (ou reentrar) no projeto, o cliente recebe o snapshot completo da presença, e depois apenas os de… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PRES-007 | O próprio usuário aparece na lista ("Você"). \\| MVP \\| [SPEC-PRES](../11-presence/spec.md) \| MVP \| [SPEC-FR… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-PRES-008 | A presença é removida imediatamente quando o acesso é revogado. \\| MVP \\| [SPEC-PRES](../11-presence/spec.m… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-NOTIF-001 | O sistema gera notificações dos tipos da §6.1 a partir de eventos de domínio. \\| MVP \\| [SPEC-NOTIF](../14-… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-NOTIF-002 | A notificação é entregue em tempo real ao destinatário, em qualquer página do app e em todas as abas dele. … | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-NOTIF-003 | O sino no cabeçalho mostra o contador de não lidas (até "99+"). \\| MVP \\| [SPEC-NOTIF](../14-notifications/… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-NOTIF-004 | A central lista as notificações (as mais recentes primeiro, paginadas, com filtro "não lidas"). \\| MVP \\| [… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-NOTIF-005 | Ao clicar numa notificação, ela é marcada como lida e o usuário vai até a origem (tarefa ou comentário). \\|… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-NOTIF-006 | O usuário marca uma notificação ou todas como lidas. A leitura sincroniza entre as abas dele em tempo real.… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-NOTIF-007 | Uma notificação nova mostra um toast discreto (não modal, com `aria-live="polite"`) que some sozinho. \\| MV… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
-| FR-NOTIF-008 | Depois de uma reconexão, o contador e a lista são reconciliados com o servidor (sem depender dos eventos pe… | MVP | [SPEC-FR](../02-functional-requirements/spec.md) |
+| FR-PRES-001 | O cabeçalho do projeto mostra os avatares dos membros conectados ao projeto (no máximo 5 + "+N", com a list… | MVP | [SPEC-PRES](../11-presence/spec.md) |
+| FR-PRES-002 | O quadro mostra quem está **vendo aquele quadro**. | MVP | [SPEC-PRES](../11-presence/spec.md) |
+| FR-PRES-003 | O detalhe da tarefa mostra quem está com **aquela tarefa aberta**. | MVP | [SPEC-PRES](../11-presence/spec.md) |
+| FR-PRES-004 | Um usuário com várias abas ou dispositivos aparece uma única vez. Ele sai da presença só quando a última co… | MVP | [SPEC-PRES](../11-presence/spec.md) |
+| FR-PRES-005 | A presença expira com o disconnect (após o período de carência BR-PRES-003) ou sem heartbeat dentro do TTL. | MVP | [SPEC-PRES](../11-presence/spec.md) |
+| FR-PRES-006 | Ao entrar (ou reentrar) no projeto, o cliente recebe o snapshot completo da presença, e depois apenas os de… | MVP | [SPEC-PRES](../11-presence/spec.md) |
+| FR-PRES-007 | O próprio usuário aparece na lista ("Você"). | MVP | [SPEC-PRES](../11-presence/spec.md) |
+| FR-PRES-008 | A presença é removida imediatamente quando o acesso é revogado. | MVP | [SPEC-PRES](../11-presence/spec.md) |
+| FR-NOTIF-001 | O sistema gera notificações dos tipos da §6.1 a partir de eventos de domínio. | MVP | [SPEC-NOTIF](../14-notifications/spec.md) |
+| FR-NOTIF-002 | A notificação é entregue em tempo real ao destinatário, em qualquer página do app e em todas as abas dele. | MVP | [SPEC-NOTIF](../14-notifications/spec.md) |
+| FR-NOTIF-003 | O sino no cabeçalho mostra o contador de não lidas (até "99+"). | MVP | [SPEC-NOTIF](../14-notifications/spec.md) |
+| FR-NOTIF-004 | A central lista as notificações (as mais recentes primeiro, paginadas, com filtro "não lidas"). | MVP | [SPEC-NOTIF](../14-notifications/spec.md) |
+| FR-NOTIF-005 | Ao clicar numa notificação, ela é marcada como lida e o usuário vai até a origem (tarefa ou comentário). | MVP | [SPEC-NOTIF](../14-notifications/spec.md) |
+| FR-NOTIF-006 | O usuário marca uma notificação ou todas como lidas. A leitura sincroniza entre as abas dele em tempo real. | MVP | [SPEC-NOTIF](../14-notifications/spec.md) |
+| FR-NOTIF-007 | Uma notificação nova mostra um toast discreto (não modal, com `aria-live="polite"`) que some sozinho. | MVP | [SPEC-NOTIF](../14-notifications/spec.md) |
+| FR-NOTIF-008 | Depois de uma reconexão, o contador e a lista são reconciliados com o servidor (sem depender dos eventos pe… | MVP | [SPEC-NOTIF](../14-notifications/spec.md) |
 
 **Total:** 124 FRs.
 <!-- CATALOG:END -->

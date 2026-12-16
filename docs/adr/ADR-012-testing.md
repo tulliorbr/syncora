@@ -4,7 +4,7 @@
 
 | Camada | Ferramentas |
 |---|---|
-| Domínio | xUnit v3 + Shouldly |
+| Domínio | xUnit 2.9 + Shouldly (revisado na Fase G: o template do SDK 10 gera xUnit 2.9 e a v3 não traz nada de que o projeto precise; migração é mecânica se necessária) |
 | Integração e API | `WebApplicationFactory` + Testcontainers (PostgreSQL 17) + Respawn |
 | Hub | `Microsoft.AspNetCore.SignalR.Client` conectado ao TestServer (vários clientes reais, cookies distintos) |
 | Arquitetura | NetArchTest.eNhancedEdition |

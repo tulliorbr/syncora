@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using System.Threading.RateLimiting;
 using Npgsql;
 using Microsoft.AspNetCore.Antiforgery;
@@ -20,6 +21,25 @@ using Syncora.Api.Modules;
 using Syncora.Api.Modules.Identity;
 using Syncora.Api.Realtime;
 using Syncora.Domain;
+
+// Container health probe without curl in the image: `dotnet Syncora.Api.dll --healthcheck` (see Dockerfile).
+if (args.Contains("--healthcheck"))
+{
+    var port = Environment.GetEnvironmentVariable("ASPNETCORE_HTTP_PORTS") ?? "8080";
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+    try
+    {
+        return (await probe.GetAsync($"http://localhost:{port.Split(';')[0]}/health/ready")).IsSuccessStatusCode ? 0 : 1;
+    }
+    catch (HttpRequestException)
+    {
+        return 1;
+    }
+    catch (TaskCanceledException)
+    {
+        return 1;
+    }
+}
 
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
@@ -51,6 +71,7 @@ builder.Services.AddDbContext<AppDbContext>(o => o
         npg => npg.ConfigureDataSource(ds => ds.EnableDynamicJson()))
     .UseSnakeCaseNamingConvention());
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddDataProtection().SetApplicationName("syncora").PersistKeysToDbContext<AppDbContext>();
 
 // ---------- Identity & auth (ADR-003) ----------
 builder.Services.AddIdentityCore<AppUser>(o =>
@@ -159,9 +180,13 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 {
     o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
 });
+// Forwarded headers are trusted only behind a known reverse proxy (PaaS edge). Otherwise any client could spoof
+// X-Forwarded-For and dodge the per-IP rate limits on auth (NFR-SEC-005). ForwardLimit=1 → only the hop the proxy appended.
+var trustForwarded = config.GetValue("Proxy:TrustForwardedHeaders", false);
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.ForwardLimit = 1;
     o.KnownIPNetworks.Clear();
     o.KnownProxies.Clear();
 });
@@ -179,7 +204,7 @@ if (config.GetValue("Database:MigrateOnStartup", false))
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 }
 
-app.UseForwardedHeaders();
+if (trustForwarded) app.UseForwardedHeaders();
 app.UseMiddleware<ProblemMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.Use(async (ctx, next) =>
@@ -222,6 +247,7 @@ ModuleEndpoints.Map(api);
 app.MapFallbackToFile("index.html").AllowAnonymous();
 
 await app.RunAsync();
+return 0;
 
 public partial class Program;
 

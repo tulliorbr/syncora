@@ -15,7 +15,6 @@ Monólito modular em ASP.NET Core (.NET 10) que serve API REST, hub SignalR e a 
 C4Context
   Person(user, "Membro da equipe")
   System(syncora, "Syncora", "Projetos, quadros e tarefas em tempo real")
-  System_Ext(mail, "Mailpit (dev)", "Captura e-mails de convite")
   System_Ext(otel, "Aspire Dashboard", "Traces, métricas e logs (OTLP)")
   Rel(user, syncora, "HTTPS + WebSocket")
   Rel(syncora, otel, "OTLP/gRPC")

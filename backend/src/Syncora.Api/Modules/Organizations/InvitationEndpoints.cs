@@ -66,8 +66,13 @@ public static class InvitationEndpoints
                 };
                 ctx.Db.Invitations.Add(inv);
                 var link = $"{http.Request.Scheme}://{http.Request.Host}/invite/{token}";
-                // Dev mailbox (P5): the link is logged with the invitation id only (no e-mail in logs, NFR-PRIV-003).
-                logs.CreateLogger("Syncora.Mailbox").LogInformation("Invitation {InvitationId} created. Link: {Link}", inv.Id, link);
+                // The link is a bearer secret: it goes back to the inviter in the response, never to logs outside
+                // Development (dev mailbox, P5). No e-mail in logs either (NFR-PRIV-003).
+                var mailbox = logs.CreateLogger("Syncora.Mailbox");
+                if (http.RequestServices.GetRequiredService<IHostEnvironment>().IsDevelopment())
+                    mailbox.LogInformation("Invitation {InvitationId} created. Link: {Link}", inv.Id, link);
+                else
+                    mailbox.LogInformation("Invitation {InvitationId} created.", inv.Id);
                 return new InviteResult(ToDto(inv), link, AddedDirectly: false);
             }, StatusCodes.Status201Created));
 

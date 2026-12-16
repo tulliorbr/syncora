@@ -28,7 +28,7 @@ Org Owner/Admin/Member, ProjectAdmin, Convidado (com ou sem conta).
 | FR-ORG-004 | Membros da org são listados (nome, e-mail, papel, data de entrada), com paginação. | MVP |
 | FR-ORG-005 | Admin/Owner altera o papel de um membro e remove membros (respeitando BR-AUTH-013 e a matriz). | MVP |
 | FR-ORG-006 | Admin/Owner convida por e-mail para a org com um papel e, opcionalmente, para 1..N projetos com papel de projeto. | MVP |
-| FR-ORG-007 | O convite gera um link com token de uso único, válido por 7 dias. No MVP o link é exibido para cópia e registrado no mailbox de dev. | MVP |
+| FR-ORG-007 | O convite gera um link com token de uso único, válido por 7 dias. No MVP o link é exibido para cópia a quem convidou e só é escrito em log em Development (é um segredo bearer; nunca em logs de produção). | MVP |
 | FR-ORG-008 | Convites pendentes são listados, reenviados (gera um token novo e invalida o anterior) e revogados. | MVP |
 | FR-ORG-009 | O convidado aceita o convite (com cadastro ou com a conta existente do mesmo e-mail). | MVP |
 | FR-ORG-010 | Ao aceitar, as filiações de org e de projeto são criadas de forma atômica. | MVP |

@@ -65,7 +65,7 @@ O valor técnico a demonstrar (critério de sucesso do portfólio):
 | P2 | Não há edição colaborativa caractere a caractere. Descrição e título são campos editados "em bloco". | Reavaliar CRDT (ex.: Yjs) apenas para a descrição. |
 | P3 | Uma única instância do backend no MVP. A evolução para N instâncias fica documentada. | Redis backplane passa a ser obrigatório (ADR-007). |
 | P4 | Autenticação própria (ASP.NET Core Identity), sem IdP externo no MVP. | Trocar por OIDC (Keycloak/Entra), com impacto restrito ao módulo Identity. |
-| P5 | Sem envio real de e-mail no MVP. Convites geram um link copiável e um e-mail "logado" (dev mailbox, ex.: Mailpit). | Adicionar um provedor SMTP. |
+| P5 | Sem envio real de e-mail no MVP. Convites geram um link copiável, devolvido a quem convidou. *(Revisado na Fase G: sem Mailpit; o link só é escrito em log em Development, pois é um segredo bearer.)* | Adicionar um provedor SMTP. |
 | P6 | Documentação em pt-BR. Código, identificadores, eventos e commits em inglês. | — |
 | P7 | Arquivamento (soft delete) em vez de exclusão física para projetos, colunas e tarefas. | Exclusão física exige tombstone events. |
 | P8 | Frontend servido na mesma origem da API (proxy do Vite em dev, reverse proxy/static hosting em prod). | Se for cross-origin, a autenticação por cookie precisa de CORS com credenciais e cuidados de SameSite. |
