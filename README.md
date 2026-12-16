@@ -10,6 +10,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 ![SignalR](https://img.shields.io/badge/SignalR-WebSockets-7B2FBE)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
 ![Quadro Kanban do Syncora](docs/screenshots/04-board.png)
 
@@ -134,3 +135,7 @@ Com **Spec-Driven Development**: cada comportamento nasce numa spec com critéri
 ## Deploy gratuito
 
 Render (container) + Neon (PostgreSQL), ambos no plano gratuito, com Blueprint pronto em [`render.yaml`](render.yaml). Passo a passo e limites em **[docs/DEPLOY.md](docs/DEPLOY.md)**.
+
+## Licença
+
+Distribuído sob a licença [MIT](LICENSE).
