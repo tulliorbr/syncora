@@ -47,7 +47,8 @@ builder.Services.AddSingleton<Telemetry>();
 
 // ---------- Persistence ----------
 builder.Services.AddDbContext<AppDbContext>(o => o
-    .UseNpgsql(config.GetConnectionString("Default") ?? throw new InvalidOperationException("ConnectionStrings:Default is required"))
+    .UseNpgsql(config.GetConnectionString("Default") ?? throw new InvalidOperationException("ConnectionStrings:Default is required"),
+        npg => npg.ConfigureDataSource(ds => ds.EnableDynamicJson()))
     .UseSnakeCaseNamingConvention());
 builder.Services.AddSingleton(TimeProvider.System);
 

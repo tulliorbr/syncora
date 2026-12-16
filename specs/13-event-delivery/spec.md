@@ -31,7 +31,7 @@ OutboxDispatcher: loop {
 | Garantia | Mecanismo |
 |---|---|
 | Atomicidade domínio ↔ evento | mesma transação |
-| Ordem por projeto | `seq` + dispatcher que respeita a ordem + cliente que aplica em ordem |
+| Ordem por projeto | `seq` + dispatcher que respeita a ordem (um evento só sai se não houver evento anterior `pending` do mesmo projeto, inclusive em backoff) + cliente que aplica em ordem. Um evento em `dead_letter` **não** bloqueia os seguintes: o cliente vê a lacuna de `seq` e recupera via `GET /events` (que serve o log independentemente do status de publicação). |
 | Sem perda | evento persistido; retry; catch-up por seq no cliente |
 | Sem duplicação efetiva | deduplicação por seq no cliente; notificações deduplicadas por id |
 | Sobrevive a restart | os pendentes são lidos na subida |

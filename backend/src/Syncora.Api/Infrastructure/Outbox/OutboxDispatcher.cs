@@ -55,11 +55,14 @@ public sealed class OutboxDispatcher(
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var batch = await db.ProjectEvents
             .FromSqlInterpolated($"""
-                SELECT * FROM project_events
-                WHERE status = 'pending' AND next_attempt_at <= {now}
-                ORDER BY project_id, seq
+                SELECT e.* FROM project_events e
+                WHERE e.status = 'pending' AND e.next_attempt_at <= {now}
+                  -- Per-project order: never overtake an earlier event that is still pending (e.g. in backoff).
+                  -- Dead-lettered events do not block; clients see the seq gap and recover via catch-up.
+                  AND NOT EXISTS (SELECT 1 FROM project_events p WHERE p.project_id = e.project_id AND p.seq < e.seq AND p.status = 'pending')
+                ORDER BY e.project_id, e.seq
                 LIMIT {opts.BatchSize}
-                FOR UPDATE SKIP LOCKED
+                FOR UPDATE OF e SKIP LOCKED
                 """)
             .ToListAsync(ct);
         if (batch.Count == 0) return 0;
