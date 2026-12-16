@@ -35,7 +35,11 @@ jobs:
         run: |
           dotnet tool restore
           dotnet ef migrations has-pending-model-changes -p src/Syncora.Api --no-build --configuration Release
+      - name: Pre-pull test images (anonymous pulls from inside Testcontainers can be refused on hosted runners)
+        run: docker pull postgres:17-alpine
       - name: Tests (domain + API integration via Testcontainers)
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: "true" # ephemeral runner: no reaper container (and no extra image pull) needed
         run: dotnet test --no-build -c Release --logger "trx;LogFilePrefix=results" --collect "XPlat Code Coverage"
       - uses: actions/upload-artifact@v4
         if: always()
