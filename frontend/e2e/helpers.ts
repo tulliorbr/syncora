@@ -15,11 +15,15 @@ export async function newActor(browser: Browser, name: string): Promise<Actor> {
   return { page, name, email: `${name.toLowerCase()}-${uid()}@e2e.dev` }
 }
 
+/** Meets BR-AUTH-003 (length, upper/lower case, 2 digits, special character). */
+export const E2E_PASSWORD = 'Correct horse 42!'
+
 export async function signup(a: Actor, path = '/signup') {
   await a.page.goto(path)
   await a.page.getByLabel('Nome').fill(a.name)
   await a.page.getByLabel('E-mail').fill(a.email)
-  await a.page.getByLabel('Senha').fill('correct horse battery')
+  await a.page.getByLabel('Senha', { exact: true }).fill(E2E_PASSWORD)
+  await a.page.getByLabel('Confirmar senha').fill(E2E_PASSWORD)
   await a.page.getByRole('button', { name: 'Criar conta' }).click()
 }
 
@@ -49,7 +53,8 @@ export async function setupTeam(browser: Browser) {
   await bob.page.getByRole('button', { name: 'Criar conta' }).click()
   await bob.page.getByLabel('Nome').fill(bob.name)
   await bob.page.getByLabel('E-mail').fill(bob.email)
-  await bob.page.getByLabel('Senha').fill('correct horse battery')
+  await bob.page.getByLabel('Senha', { exact: true }).fill(E2E_PASSWORD)
+  await bob.page.getByLabel('Confirmar senha').fill(E2E_PASSWORD)
   await bob.page.getByRole('button', { name: 'Criar conta' }).click()
   await bob.page.getByRole('button', { name: /Aceitar convite/ }).click()
   await expect(bob.page.getByTestId('column-A fazer')).toBeVisible()

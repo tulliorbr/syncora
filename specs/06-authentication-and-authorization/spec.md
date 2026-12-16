@@ -44,7 +44,7 @@ Visitante, Usuário autenticado, Sistema (validador de sessão).
 |---|---|
 | BR-AUTH-001 | O e-mail é normalizado (trim + lowercase) e único. |
 | BR-AUTH-002 | Login com falha retorna sempre a mesma mensagem genérica ("E-mail ou senha inválidos"). **Risco aceito:** o cadastro informa "e-mail já cadastrado", porque o MVP não tem verificação de e-mail. Mitigação: rate limit (NFR-SEC-006). |
-| BR-AUTH-003 | Senha com 10 a 128 caracteres, sem regras de composição, diferente do e-mail e fora da lista local de senhas comuns (alinhado ao NIST SP 800-63B). |
+| BR-AUTH-003 | Senha com 10 a 128 caracteres, com pelo menos 1 letra maiúscula, 1 minúscula, 2 números e 1 caractere especial; diferente do e-mail e fora da lista local de senhas comuns. O cadastro exige **confirmação da senha** (só no cliente) e mostra os requisitos ao vivo. Fonte única no servidor: `Syncora.Domain.PasswordPolicy`, espelhada em `frontend/src/lib/passwordPolicy.ts` com a mesma tabela de testes. *(Revisada em 2026-12-16 por decisão do responsável pelo produto. A versão anterior seguia o NIST SP 800-63B, sem regras de composição.)* |
 | BR-AUTH-004 | 5 falhas de login consecutivas bloqueiam a conta por 15 minutos (lockout do Identity). |
 | BR-AUTH-005 | Cookie de sessão `__Host-syncora`: HttpOnly, Secure, SameSite=Lax, Path=/. |
 | BR-AUTH-006 | Sessão com expiração deslizante de 8h. Com "manter conectado", cookie persistente de 14 dias. A troca de senha, o logout de todas as sessões ou a revogação de acesso invalidam o security stamp. |

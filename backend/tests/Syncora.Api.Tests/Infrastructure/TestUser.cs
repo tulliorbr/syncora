@@ -24,7 +24,7 @@ public sealed class TestUser : IAsyncDisposable
     public Guid Id { get; private set; }
     public string Email { get; private set; } = "";
     public string Name { get; private set; } = "";
-    public string Password { get; } = "correct horse battery staple";
+    public string Password { get; } = "Correct horse battery 42!";
 
     public TestUser(SyncoraFactory factory)
     {

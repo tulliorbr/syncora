@@ -16,9 +16,9 @@
 | FR-X-009 | SPEC-FR | — | — | — | Especificado |
 | FR-X-010 | SPEC-FR | — | — | — | Especificado |
 | FR-X-011 | SPEC-FR | — | — | — | Especificado |
-| FR-AUTH-001 | SPEC-AUTH | AC-AUTH-001.1, AC-AUTH-001.2 | T-010✅ T-012✅ T-030🟡 T-032✅ | — | Parcial |
+| FR-AUTH-001 | SPEC-AUTH | AC-AUTH-001.1, AC-AUTH-001.2 | T-010✅ T-012✅ T-030🟡 T-032✅ | `SignupPage.test.tsx` | Testado (tarefa parcial) |
 | FR-AUTH-002 | SPEC-AUTH | AC-AUTH-002.1 | T-010✅ T-012✅ T-030🟡 T-032✅ | — | Parcial |
-| FR-AUTH-003 | SPEC-AUTH | AC-AUTH-003.1 | T-010✅ T-012✅ T-030🟡 T-032✅ | — | Parcial |
+| FR-AUTH-003 | SPEC-AUTH | AC-AUTH-003.1 | T-010✅ T-012✅ T-030🟡 T-032✅ | `PasswordPolicyApiTests.cs`, `PasswordPolicyTests.cs` | Testado (tarefa parcial) |
 | FR-AUTH-004 | SPEC-AUTH | AC-AUTH-004.1, AC-AUTH-004.2 | T-010✅ T-012✅ T-030🟡 T-032✅ | — | Parcial |
 | FR-AUTH-005 | SPEC-AUTH | AC-AUTH-005.1 | T-010✅ T-012✅ T-030🟡 T-032✅ | — | Parcial |
 | FR-AUTH-006 | SPEC-AUTH | AC-AUTH-006.1 | T-010✅ T-012✅ T-030🟡 T-032✅ | — | Parcial |
@@ -133,8 +133,8 @@
 ## Resumo
 
 - Especificado: 23
-- Testado (tarefa parcial): 13
-- Parcial: 72
+- Testado (tarefa parcial): 15
+- Parcial: 70
 - Implementado: 15
 - Implementado e testado: 1
 

@@ -15,13 +15,13 @@ import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalList
 import { CSS } from '@dnd-kit/utilities'
 import { useQueryClient } from '@tanstack/react-query'
 import clsx from 'clsx'
-import { useMemo, useState, type FormEvent } from 'react'
+import { createContext, useContext, useMemo, useState, type FormEvent } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { AvatarStack, Avatar, Button, EmptyState, Input, Modal, Spinner } from '../../components/ui'
 import { api, errorMessage, isApiError, newKey } from '../../lib/api'
 import { rankBetween } from '../../lib/rank'
-import { can, type BoardSnapshot, type Column, type Member, type Mutation, type Task } from '../../lib/types'
+import { can, type BoardSnapshot, type Column, type Label, type Member, type Mutation, type Task } from '../../lib/types'
 import { NO_USERS, useRealtime } from '../../realtime/connection'
 import { boardColumns } from '../../realtime/boardReducer'
 import { InviteDialog, NotFound, roleLabel } from '../orgs/OrgPages'
@@ -174,6 +174,7 @@ export function BoardPage() {
 
       {!canEdit && <p className="bg-slate-100 px-4 py-1.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">Você tem acesso somente leitura a este projeto.</p>}
 
+      <LabelsContext.Provider value={snapshot.labels}>
       <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActiveId(null)} accessibility={{ announcements }}>
         <div className="flex min-h-0 flex-1 gap-4 overflow-x-auto p-4" role="list" aria-label="Colunas do quadro">
           {columns.map(({ column, tasks }) => (
@@ -192,6 +193,7 @@ export function BoardPage() {
         </div>
         <DragOverlay>{activeTask && <TaskCard task={activeTask} members={snapshot.members} overlay />}</DragOverlay>
       </DndContext>
+      </LabelsContext.Provider>
 
       {openTaskId && (
         <TaskDrawer
@@ -270,8 +272,13 @@ function SortableTask({ task, members, disabled, pending, onOpen }: { task: Task
   )
 }
 
+const LabelsContext = createContext<Label[]>([])
+const dueFormat = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' })
+
 export function TaskCard({ task, members, pending, overlay, onOpen }: { task: Task; members: Member[]; pending?: boolean; overlay?: boolean; onOpen?: () => void }) {
   const assignees = task.assigneeIds.map((id) => members.find((m) => m.userId === id)).filter(Boolean) as Member[]
+  const allLabels = useContext(LabelsContext)
+  const labels = task.labelIds.map((id) => allLabels.find((l) => l.id === id)).filter((l): l is Label => !!l && !l.archivedAt)
   const overdue = task.dueDate && !task.completedAt && task.dueDate < new Date().toISOString().slice(0, 10)
   return (
     <div
@@ -293,12 +300,22 @@ export function TaskCard({ task, members, pending, overlay, onOpen }: { task: Ta
           </span>
         )}
       </div>
+      {labels.length > 0 && (
+        <div className="mt-1.5 flex flex-wrap gap-1">
+          {labels.map((l) => (
+            <span key={l.id} className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ backgroundColor: l.color + '1f', color: `color-mix(in srgb, ${l.color} 65%, black)` }}>
+              <span className="size-1.5 rounded-full" style={{ backgroundColor: l.color }} aria-hidden="true" />
+              {l.name}
+            </span>
+          ))}
+        </div>
+      )}
       <p className={clsx('mt-1 break-words', task.completedAt && 'text-slate-500 line-through')}>{task.title}</p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {task.priority !== 'none' && <span className={clsx('rounded px-1.5 py-0.5 text-[11px] font-medium', priorityStyle[task.priority])}>{priorityLabel[task.priority]}</span>}
-        {task.dueDate && <span className={clsx('text-[11px]', overdue ? 'font-medium text-red-600' : 'text-slate-500')}>{overdue && 'Atrasada · '}{new Date(task.dueDate + 'T00:00:00').toLocaleDateString()}</span>}
+        {task.dueDate && <span className={clsx('text-[11px]', overdue ? 'font-medium text-red-600' : 'text-slate-500')}>{overdue && 'Atrasada · '}{dueFormat.format(new Date(task.dueDate + 'T00:00:00')).replace('.', '')}</span>}
         {task.commentCount > 0 && <span className="text-[11px] text-slate-500" aria-label={`${task.commentCount} comentários`}>💬 {task.commentCount}</span>}
-        <span className="ml-auto flex -space-x-1.5">
+        <span className="ml-auto flex gap-0.5">
           {assignees.slice(0, 3).map((m) => (
             <Avatar key={m.userId} name={m.displayName} color={m.avatarColor} size="sm" ring />
           ))}

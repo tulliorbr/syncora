@@ -36,7 +36,8 @@ public static class AuthEndpoints
                 .Text("displayName", req.DisplayName, 1, Limits.DisplayNameMax)
                 .Text("email", req.Email, 3, 256)
                 .Check(req.Email is null || (req.Email.Contains('@') && !req.Email.Trim().Contains(' ')), "email", "E-mail inválido.")
-                .Check(req.Password is { Length: >= Limits.PasswordMin }, "password", $"Mínimo de {Limits.PasswordMin} caracteres.");
+                .Check(req.Password is not null, "password", "Informe a senha.");
+            foreach (var rule in req.Password is null ? [] : PasswordPolicy.Check(req.Password)) v.Check(false, "password", rule.Message);
             v.ThrowIfInvalid();
 
             var email = req.Email!.Trim().ToLowerInvariant();
@@ -113,7 +114,9 @@ public static class AuthEndpoints
             SignInManager<AppUser> signIn, HttpContext ctx, IAntiforgery af, RealtimeAccessControl realtime) =>
         {
             var user = await users.FindByIdAsync(current.Id.ToString()) ?? throw ApiProblem.NotFound("Usuário");
-            new Validator().Check(req.NewPassword is { Length: >= Limits.PasswordMin }, "newPassword", $"Mínimo de {Limits.PasswordMin} caracteres.").ThrowIfInvalid();
+            var pv = new Validator().Check(req.NewPassword is not null, "newPassword", "Informe a nova senha.");
+            foreach (var rule in req.NewPassword is null ? [] : PasswordPolicy.Check(req.NewPassword)) pv.Check(false, "newPassword", rule.Message);
+            pv.ThrowIfInvalid();
             var result = await users.ChangePasswordAsync(user, req.CurrentPassword ?? "", req.NewPassword!);
             if (!result.Succeeded)
             {
