@@ -16,8 +16,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
         className={clsx(
           'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60',
           size === 'sm' ? 'h-8 px-2.5 text-sm' : 'h-9 px-3.5 text-sm',
-          variant === 'primary' && 'bg-brand-600 text-white hover:bg-brand-700',
-          variant === 'secondary' && 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800',
+          variant === 'primary' && 'bg-gradient-to-r from-brand-600 to-violet-600 text-white shadow-sm shadow-brand-500/30 hover:from-brand-700 hover:to-violet-700',
+          variant === 'secondary' && 'border border-brand-200 bg-white text-brand-700 hover:bg-brand-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800',
           variant === 'ghost' && 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
           variant === 'danger' && 'bg-red-600 text-white hover:bg-red-700',
           className,
@@ -178,8 +178,9 @@ export function Tooltip({ content, children }: { content: string; children: Reac
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center dark:border-slate-700">
-      <p className="font-medium">{title}</p>
+    <div className="rounded-2xl border-2 border-dashed border-brand-200 bg-white/60 p-10 text-center dark:border-slate-700 dark:bg-slate-900/40">
+      <p className="text-3xl" aria-hidden="true">✨</p>
+      <p className="mt-2 font-medium">{title}</p>
       {children && <div className="mt-3 text-sm text-slate-500">{children}</div>}
     </div>
   )

@@ -75,7 +75,7 @@ export function NotificationsBell() {
     <Popover.Root onOpenChange={(o) => o && void list.refetch()}>
       <Popover.Trigger asChild>
         <button
-          className="relative inline-flex size-9 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="relative inline-flex size-9 items-center justify-center rounded-full text-white hover:bg-white/15"
           aria-label={unread > 0 ? `Notificações: ${unread} não lidas` : 'Notificações'}
         >
           <svg className="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
@@ -110,7 +110,7 @@ export function NotificationsBell() {
                     <span className="block text-sm">{describe(n)}</span>
                     {n.data.excerpt && <span className="mt-0.5 block truncate text-xs text-slate-500">{n.data.excerpt}</span>}
                     <span className="mt-0.5 block text-xs text-slate-400">
-                      {new Date(n.createdAt).toLocaleString()} {!n.readAt && <span className="sr-only">(não lida)</span>}
+                      {new Date(n.createdAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} {!n.readAt && <span className="sr-only">(não lida)</span>}
                     </span>
                   </span>
                 </button>

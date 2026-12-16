@@ -21,6 +21,7 @@ import { toast } from 'sonner'
 import { AvatarStack, Avatar, Button, EmptyState, Input, Modal, Spinner } from '../../components/ui'
 import { api, errorMessage, isApiError, newKey } from '../../lib/api'
 import { rankBetween } from '../../lib/rank'
+import { columnTheme, priorityStripe, projectGradient } from '../../lib/theme'
 import { can, type BoardSnapshot, type Column, type Label, type Member, type Mutation, type Task } from '../../lib/types'
 import { NO_USERS, useRealtime } from '../../realtime/connection'
 import { boardColumns } from '../../realtime/boardReducer'
@@ -151,17 +152,17 @@ export function BoardPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
-        <span className="rounded bg-brand-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-brand-700 dark:bg-brand-700/30 dark:text-brand-100">{snapshot.project.key}</span>
-        <h1 className="font-semibold">{snapshot.project.name}</h1>
-        <span className="text-sm text-slate-500">/ {snapshot.board.name}</span>
+      <div className="flex flex-wrap items-center gap-3 border-b border-white/60 bg-white/70 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
+        <span className={clsx('flex h-8 min-w-8 items-center justify-center rounded-lg bg-gradient-to-br px-2 font-mono text-xs font-bold text-white shadow-sm', projectGradient(snapshot.project.key))}>{snapshot.project.key}</span>
+        <h1 className="text-lg font-semibold tracking-tight">{snapshot.project.name}</h1>
+        <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-700/30 dark:text-brand-100">{snapshot.board.name}</span>
         {board.sync !== 'live' && (
           <span className="text-xs text-amber-600" role="status">
             {board.sync === 'catching-up' ? 'Sincronizando alterações…' : board.sync === 'resyncing' ? 'Recarregando quadro…' : 'Carregando…'}
           </span>
         )}
         <div className="ml-auto flex items-center gap-3">
-          <Input aria-label="Filtrar tarefas" placeholder="Filtrar…" className="h-8 w-44" value={filter} onChange={(e) => setFilter(e.target.value)} />
+          <Input aria-label="Filtrar tarefas" placeholder="🔍  Filtrar tarefas…" className="h-8 w-52 rounded-full border-brand-200 bg-white/90" value={filter} onChange={(e) => setFilter(e.target.value)} />
           <div data-testid="presence">
             <AvatarStack users={presence} label="Online no projeto" />
           </div>
@@ -228,16 +229,23 @@ function BoardColumn({
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id })
   const over = column.wipLimit != null && tasks.length > column.wipLimit
+  const theme = columnTheme[column.category] ?? columnTheme.todo
   return (
     <section
       role="listitem"
       aria-label={`Coluna ${column.name}, ${tasks.length} tarefas`}
       data-testid={`column-${column.name}`}
-      className={clsx('flex w-72 shrink-0 flex-col rounded-xl bg-slate-100 dark:bg-slate-900/60', isOver && 'ring-2 ring-brand-500')}
+      className={clsx('flex w-72 shrink-0 flex-col overflow-hidden rounded-2xl shadow-sm ring-1 ring-black/5 transition-shadow dark:ring-white/10', theme.bg, isOver && 'shadow-lg ring-2 ring-brand-500')}
     >
-      <header className="flex items-center justify-between px-3 py-2.5">
-        <h2 className="text-sm font-semibold">
-          {column.name} <span className={clsx('ml-1 font-normal', over ? 'text-red-600' : 'text-slate-500')}>{tasks.length}{column.wipLimit != null && `/${column.wipLimit}`}</span>
+      <div className={clsx('h-1.5 bg-gradient-to-r', theme.bar)} aria-hidden="true" />
+      <header className="flex items-center justify-between px-3 py-3">
+        <h2 className="flex items-center gap-2 text-sm font-semibold">
+          <span aria-hidden="true">{theme.emoji}</span>
+          {column.name}
+          <span className={clsx('rounded-full px-2 py-0.5 text-xs font-semibold', over ? 'bg-red-100 text-red-700' : theme.count)}>
+            {tasks.length}
+            {column.wipLimit != null && `/${column.wipLimit}`}
+          </span>
         </h2>
       </header>
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
@@ -247,7 +255,7 @@ function BoardColumn({
           ))}
         </ul>
       </SortableContext>
-      {canEdit && <NewTask columnId={column.id} boardId={boardId} />}
+      {canEdit && <NewTask columnId={column.id} boardId={boardId} addClass={theme.add} />}
     </section>
   )
 }
@@ -287,13 +295,14 @@ export function TaskCard({ task, members, pending, overlay, onOpen }: { task: Ta
       data-task-key={task.key}
       data-pending={pending || undefined}
       className={clsx(
-        'cursor-pointer rounded-lg border border-slate-200 bg-white p-3 text-sm shadow-xs hover:border-brand-500 dark:border-slate-700 dark:bg-slate-800',
+        'cursor-pointer rounded-xl border border-l-4 border-slate-200/80 bg-white p-3 text-sm shadow-sm transition hover:-translate-y-0.5 hover:shadow-md hover:shadow-brand-500/10 dark:border-slate-700 dark:bg-slate-800',
+        priorityStripe[task.priority],
         overlay && 'rotate-2 shadow-lg',
         pending && 'opacity-70',
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="font-mono text-xs text-slate-500">{task.key}</span>
+        <span className="font-mono text-[11px] font-semibold text-brand-600/80 dark:text-brand-100/70">{task.key}</span>
         {pending && (
           <span className="text-xs text-slate-400" aria-label="Salvando">
             <Spinner className="size-3" />
@@ -310,7 +319,7 @@ export function TaskCard({ task, members, pending, overlay, onOpen }: { task: Ta
           ))}
         </div>
       )}
-      <p className={clsx('mt-1 break-words', task.completedAt && 'text-slate-500 line-through')}>{task.title}</p>
+      <p className={clsx('mt-1 break-words font-medium text-slate-800 dark:text-slate-100', task.completedAt && 'text-slate-400 line-through')}>{task.title}</p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {task.priority !== 'none' && <span className={clsx('rounded px-1.5 py-0.5 text-[11px] font-medium', priorityStyle[task.priority])}>{priorityLabel[task.priority]}</span>}
         {task.dueDate && <span className={clsx('text-[11px]', overdue ? 'font-medium text-red-600' : 'text-slate-500')}>{overdue && 'Atrasada · '}{dueFormat.format(new Date(task.dueDate + 'T00:00:00')).replace('.', '')}</span>}
@@ -325,7 +334,7 @@ export function TaskCard({ task, members, pending, overlay, onOpen }: { task: Ta
   )
 }
 
-function NewTask({ columnId, boardId }: { columnId: string; boardId: string }) {
+function NewTask({ columnId, boardId, addClass }: { columnId: string; boardId: string; addClass?: string }) {
   const qc = useQueryClient()
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
@@ -349,7 +358,7 @@ function NewTask({ columnId, boardId }: { columnId: string; boardId: string }) {
   }
   if (!open)
     return (
-      <button onClick={() => setOpen(true)} className="m-2 mt-0 rounded-md px-2 py-1.5 text-left text-sm text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800">
+      <button onClick={() => setOpen(true)} className={clsx('m-2 mt-0 rounded-lg px-2 py-2 text-left text-sm font-medium transition-colors', addClass)}>
         + Nova tarefa
       </button>
     )
@@ -392,7 +401,7 @@ function AddColumn({ boardId }: { boardId: string }) {
   }
   return (
     <form onSubmit={submit} className="w-64 shrink-0 space-y-2">
-      <Input aria-label="Nome da nova coluna" placeholder="+ Nova coluna" value={name} onChange={(e) => setName(e.target.value)} maxLength={50} />
+      <Input aria-label="Nome da nova coluna" placeholder="+ Nova coluna" className="rounded-xl border-dashed border-brand-300 bg-white/60 text-brand-700 placeholder:text-brand-500" value={name} onChange={(e) => setName(e.target.value)} maxLength={50} />
       {name && <Button size="sm" type="submit" busy={busy}>Adicionar coluna</Button>}
     </form>
   )

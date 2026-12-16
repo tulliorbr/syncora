@@ -17,7 +17,7 @@ const statusText: Record<ConnectionStatus, string> = {
 export function ConnectionIndicator() {
   const status = useRealtime((s) => s.status)
   return (
-    <div className="flex items-center gap-2 text-xs text-slate-500" role="status" aria-live="polite" data-testid="connection-status" data-status={status}>
+    <div className="flex items-center gap-2 rounded-full bg-white/15 px-2.5 py-1 text-xs text-white" role="status" aria-live="polite" data-testid="connection-status" data-status={status}>
       <span
         className={clsx(
           'size-2 rounded-full',
@@ -27,6 +27,7 @@ export function ConnectionIndicator() {
         )}
         aria-hidden="true"
       />
+      <span className="hidden sm:inline" aria-hidden="true">{status === 'connected' ? 'Ao vivo' : null}</span>
       <span className={status === 'connected' ? 'sr-only' : undefined}>{statusText[status]}</span>
     </div>
   )
@@ -52,15 +53,17 @@ export function AppLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
         Pular para o conteúdo
       </a>
-      <header className="flex h-14 shrink-0 items-center gap-4 border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900">
-        <Link to="/" className="flex items-center gap-2 font-semibold">
-          <img src="/favicon.svg" alt="" className="size-6" />
+      <header className="flex h-14 shrink-0 items-center gap-4 bg-gradient-to-r from-brand-700 via-violet-600 to-fuchsia-600 px-4 text-white shadow-md shadow-violet-900/10">
+        <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-white shadow-sm">
+            <img src="/favicon.svg" alt="" className="size-5" />
+          </span>
           Syncora
         </Link>
         {user.orgs.length > 1 && (
           <select
             aria-label="Organização"
-            className="h-8 rounded-md border border-slate-300 bg-white px-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+            className="h-8 rounded-md border border-white/30 bg-white/15 px-2 text-sm text-white [&>option]:text-slate-900"
             value={location.pathname.startsWith('/o/') ? location.pathname.split('/')[2] : ''}
             onChange={(e) => navigate(`/o/${e.target.value}`)}
           >
@@ -78,7 +81,7 @@ export function AppLayout() {
           <ConnectionIndicator />
           <NotificationsBell />
           <Dropdown.Root>
-            <Dropdown.Trigger className="rounded-full" aria-label={`Menu do usuário ${user.displayName}`}>
+            <Dropdown.Trigger className="rounded-full ring-2 ring-white/60" aria-label={`Menu do usuário ${user.displayName}`}>
               <Avatar name={user.displayName} color={user.avatarColor} />
             </Dropdown.Trigger>
             <Dropdown.Portal>

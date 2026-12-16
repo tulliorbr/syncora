@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import clsx from 'clsx'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
@@ -8,6 +9,7 @@ import { z } from 'zod'
 import { Button, EmptyState, Field, Input, Modal, Spinner } from '../../components/ui'
 import { api, errorMessage, isApiError } from '../../lib/api'
 import type { InviteResult, Project, ProjectListItem, ProjectRole } from '../../lib/types'
+import { projectGradient } from '../../lib/theme'
 import { homeFor, meKey, useMe } from '../auth/auth'
 
 const orgSchema = z.object({ name: z.string().trim().min(1, 'Informe um nome.').max(80, 'Máximo de 80 caracteres.') })
@@ -33,16 +35,21 @@ export function OnboardingPage() {
   })
   return (
     <div className="mx-auto max-w-md px-4 py-16">
-      <h1 className="text-2xl font-semibold">Crie sua organização</h1>
-      <p className="mt-2 text-sm text-slate-500">Uma organização reúne pessoas e projetos. Você poderá convidar seu time em seguida.</p>
-      <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
+      <div className="overflow-hidden rounded-2xl bg-white shadow-xl shadow-brand-500/10 ring-1 ring-black/5 dark:bg-slate-900">
+      <div className="bg-gradient-to-br from-brand-600 via-violet-600 to-fuchsia-500 px-6 py-8 text-white">
+        <span className="text-4xl" aria-hidden="true">🏢</span>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight">Crie sua organização</h1>
+        <p className="mt-1 text-sm text-indigo-100">Uma organização reúne pessoas e projetos. Você poderá convidar seu time em seguida.</p>
+      </div>
+      <form onSubmit={onSubmit} className="space-y-4 p-6" noValidate>
         <Field label="Nome da organização" htmlFor="org-name" error={formState.errors.name?.message}>
           <Input id="org-name" autoFocus placeholder="Ex.: Acme" invalid={!!formState.errors.name} {...register('name')} />
         </Field>
-        <Button type="submit" busy={formState.isSubmitting}>
+        <Button type="submit" className="w-full" busy={formState.isSubmitting}>
           Criar organização
         </Button>
       </form>
+      </div>
     </div>
   )
 }
@@ -204,18 +211,27 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">{org?.name ?? 'Projetos'}</h1>
-          <p className="text-sm text-slate-500">Projetos que você pode acessar.</p>
+      <div className="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-brand-600 via-violet-600 to-fuchsia-500 p-6 text-white shadow-lg shadow-violet-500/20 sm:p-8">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 size-56 rounded-full bg-white/10" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 right-32 size-40 rounded-full bg-white/10" />
+        <div className="relative">
+          <p className="text-sm font-medium text-indigo-100">👋 Olá! Bom te ver por aqui.</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">{org?.name ?? 'Projetos'}</h1>
+          <p className="mt-1 text-sm text-indigo-100">
+            {projects.data ? `${projects.data.length} ${projects.data.length === 1 ? 'projeto' : 'projetos'} · ${projects.data.reduce((n, p) => n + p.openTasks, 0)} tarefas abertas` : 'Projetos que você pode acessar.'}
+          </p>
         </div>
-        <div className="flex gap-2">
+        <div className="relative flex gap-2">
           {(isAdmin || adminProjects.length > 0) && (
-            <Button variant="secondary" onClick={() => setInviting(true)}>
-              Convidar
+            <Button variant="ghost" className="bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25 dark:text-white" onClick={() => setInviting(true)}>
+              ✉️ Convidar
             </Button>
           )}
-          {isAdmin && <Button onClick={() => setCreating(true)}>Novo projeto</Button>}
+          {isAdmin && (
+            <Button variant="secondary" className="border-transparent shadow-md" onClick={() => setCreating(true)}>
+              ＋ Novo projeto
+            </Button>
+          )}
         </div>
       </div>
 
@@ -236,16 +252,21 @@ export function DashboardPage() {
             <li key={project.id}>
               <Link
                 to={`/p/${project.id}`}
-                className="block rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-brand-500 dark:border-slate-800 dark:bg-slate-900"
+                className="group block overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/15 dark:bg-slate-900 dark:ring-white/10"
               >
-                <div className="flex items-center gap-2">
-                  <span className="rounded bg-brand-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-brand-700 dark:bg-brand-700/30 dark:text-brand-100">{project.key}</span>
-                  <h2 className="truncate font-medium">{project.name}</h2>
+                <div className={clsx('relative h-20 bg-gradient-to-br', projectGradient(project.key))}>
+                  <div aria-hidden="true" className="absolute -right-6 -top-6 size-24 rounded-full bg-white/15" />
+                  <span className="absolute -bottom-5 left-4 flex size-11 items-center justify-center rounded-xl bg-white font-mono text-xs font-bold text-slate-700 shadow-md ring-1 ring-black/5">{project.key}</span>
                 </div>
-                {project.description && <p className="mt-2 line-clamp-2 text-sm text-slate-500">{project.description}</p>}
-                <p className="mt-3 text-xs text-slate-500">
-                  {openTasks} abertas · {myOpenTasks} minhas · {roleLabel(role)}
-                </p>
+                <div className="p-4 pt-7">
+                  <h2 className="truncate font-semibold group-hover:text-brand-700">{project.name}</h2>
+                  {project.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500">{project.description}</p>}
+                  <div className="mt-4 flex flex-wrap gap-1.5 text-xs font-medium">
+                    <span className="rounded-full bg-sky-100 px-2 py-0.5 text-sky-700">📋 {openTasks} abertas</span>
+                    <span className="rounded-full bg-violet-100 px-2 py-0.5 text-violet-700">🙋 {myOpenTasks} minhas</span>
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-700">{roleLabel(role)}</span>
+                  </div>
+                </div>
               </Link>
             </li>
           ))}

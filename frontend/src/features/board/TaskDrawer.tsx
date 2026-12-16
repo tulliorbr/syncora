@@ -120,8 +120,9 @@ export function TaskDrawer({ taskId, projectId, boardId, snapshot, onClose }: { 
             <Dialog.Title className="p-6 text-sm text-slate-500">Carregando…</Dialog.Title>
           ) : (
             <>
-              <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-3 dark:border-slate-800">
-                <span className="font-mono text-xs text-slate-500">{current.key}</span>
+              <div className="h-1.5 shrink-0 bg-gradient-to-r from-brand-500 via-violet-500 to-fuchsia-500" aria-hidden="true" />
+              <div className="flex items-center gap-3 border-b border-slate-200 bg-gradient-to-r from-brand-50 to-fuchsia-50 px-5 py-3 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900">
+                <span className="rounded-md bg-white px-2 py-0.5 font-mono text-xs font-semibold text-brand-700 shadow-xs ring-1 ring-brand-100">{current.key}</span>
                 {current.archivedAt && <span className="rounded bg-slate-200 px-1.5 text-xs dark:bg-slate-700">Arquivada</span>}
                 <div className="ml-auto flex items-center gap-2">
                   {otherViewers.length > 0 && (
@@ -414,7 +415,7 @@ function Comments({ taskId, projectId, members, canWrite, isAdmin }: { taskId: s
             <Avatar name={c.authorName} color={members.find((m) => m.userId === c.authorId)?.avatarColor ?? '#64748b'} size="sm" />
             <div className="min-w-0 flex-1">
               <p className="text-xs text-slate-500">
-                <span className="font-medium text-slate-800 dark:text-slate-200">{c.authorName}</span> · {new Date(c.createdAt).toLocaleString()}
+                <span className="font-medium text-slate-800 dark:text-slate-200">{c.authorName}</span> · {new Date(c.createdAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
                 {c.editedAt && !c.deletedAt && ' · editado'}
               </p>
               {c.deletedAt ? (
