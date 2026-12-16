@@ -14,11 +14,11 @@ public sealed record EventEnvelope(
     public static EventEnvelope From(ProjectEvent e) => new(
         e.EventId, e.Type, 1, e.ProjectId, e.Seq, e.OccurredAt,
         new ActorRef(e.ActorId, e.ActorName), new ResourceRef(e.ResourceType, e.ResourceId, e.ResourceVersion),
-        e.CommandId, e.CorrelationId, JsonDocument.Parse(e.Payload).RootElement.Clone());
+        e.CommandId, e.CorrelationId, JsonElement.Parse(e.Payload));
 }
 
 public sealed record NotificationDto(Guid Id, Guid ProjectId, string Type, Guid EventId, JsonElement Data, DateTimeOffset CreatedAt, DateTimeOffset? ReadAt)
 {
     public static NotificationDto From(Notification n) =>
-        new(n.Id, n.ProjectId, n.Type.ToString(), n.EventId, JsonDocument.Parse(n.Data).RootElement.Clone(), n.CreatedAt, n.ReadAt);
+        new(n.Id, n.ProjectId, n.Type.ToString(), n.EventId, JsonElement.Parse(n.Data), n.CreatedAt, n.ReadAt);
 }

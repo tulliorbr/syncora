@@ -193,7 +193,7 @@ public static class ProjectEndpoints
             query = query.Where(a => a.OccurredAt < at || (a.OccurredAt == at && a.Id.CompareTo(id) < 0));
         var rows = await query.AsNoTracking().OrderByDescending(a => a.OccurredAt).ThenByDescending(a => a.Id).Take(take + 1).ToListAsync();
         var items = rows.Take(take).Select(a => new ActivityDto(a.Id, a.TaskId, a.EventId, a.ActorId, a.ActorName, a.Kind,
-            JsonDocument.Parse(a.Data).RootElement.Clone(), a.OccurredAt)).ToList();
+            JsonElement.Parse(a.Data), a.OccurredAt)).ToList();
         return new Page<ActivityDto>(items, rows.Count > take ? Cursor.Encode(items[^1].OccurredAt, items[^1].Id) : null);
     }
 

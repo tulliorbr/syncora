@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1.7
 # Multi-stage build: SPA (Node) → API (.NET SDK) → runtime (ASP.NET, non-root). The API serves the SPA (ADR-014).
 
 # Overridable so CI can use a registry mirror (Docker Hub refuses anonymous pulls from shared runners).

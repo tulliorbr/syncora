@@ -85,7 +85,7 @@ public sealed class RankGoldenTests
         while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "specs"))) dir = dir.Parent;
         var json = File.ReadAllText(Path.Combine(dir!.FullName, "specs", "12-concurrency", "contracts", "rank-golden.json"));
         var data = new TheoryData<string?, string?, string>();
-        foreach (var c in System.Text.Json.JsonDocument.Parse(json).RootElement.GetProperty("cases").EnumerateArray())
+        foreach (var c in System.Text.Json.JsonElement.Parse(json).GetProperty("cases").EnumerateArray())
             data.Add(c.GetProperty("before").GetString(), c.GetProperty("after").GetString(), c.GetProperty("expected").GetString()!);
         return data;
     }

@@ -42,7 +42,7 @@ public sealed class EventContractTests(SyncoraFactory factory)
         events.Count.ShouldBeGreaterThan(10);
         foreach (var evt in events)
         {
-            var result = Schema.Value.Evaluate(JsonDocument.Parse(evt!.ToJsonString()).RootElement, new EvaluationOptions { OutputFormat = OutputFormat.List });
+            var result = Schema.Value.Evaluate(JsonElement.Parse(evt!.ToJsonString()), new EvaluationOptions { OutputFormat = OutputFormat.List });
             result.IsValid.ShouldBeTrue($"{evt["type"]} violates the schema: {Errors(result)}");
         }
     }
